@@ -1,0 +1,90 @@
+# CLAUDE.draft.md review: decisions and go-live tasks
+
+The user and the orchestrator review `CLAUDE.draft.md` section by section. Every decision lands here the day it is made; the draft is
+rewritten from this file at go-live, then this file is deleted.
+
+Keep rule for every line of the draft (user 2026-12-14): a line stays only if (a) its absence once caused a real mistake, or (b) it is the
+user's own choice a model cannot guess. A restatement of Claude Code's or Codex's own instructions or of common sense goes.
+
+## Decided
+
+### Structure (2026-12-14)
+- Rule bodies live in `AGENTS.md` everywhere; each `CLAUDE.md` is one line, `@AGENTS.md`. Edit only `AGENTS.md`.
+  Tested: Claude reads `AGENTS.md` only through that import; Codex reads `AGENTS.md` but stops at the git root.
+- `C:\CM\Projects\` holds `AGENTS.md`, `CLAUDE.md` (`@AGENTS.md`) and an empty `.cmroot`; `setup.py` sets Codex
+  `project_root_markers = [".cmroot"]` (tested: Codex then reads both the Projects and the project `AGENTS.md`).
+- Global: one source `global/AGENTS.md`, installed by `setup.py` to `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`.
+- party-runner nested rule files (`src/App/CLAUDE.md` and the rest) become `AGENTS.md` + a one-line `CLAUDE.md`. Codex does not load a
+  nested file when it opens a file there: the rule "open the nested file of every folder you work in" covers Codex too.
+- The orchestrator is whichever of Claude or Codex is started first in a herdr terminal.
+
+### Section 1 (what a project fills in)
+- Slot "docs check command (if any)"; no Korean-docs slot (a Korean document says so in its own first line).
+- Handoff folder only for unfinished branches (default `docs/handoffs/`).
+- Archive default `docs/archive/`: excluded from routine search; after 90 days with no live document pointing at it, delete it and keep an
+  index line with the commit hash; restore guides are never deleted.
+- Docs check = five general checks: dead paths, a document number that disagrees with the code, the `Status:` lines, a handoff left in the
+  tree, piece state inside a rule document. With no test code: grep by hand before a merge.
+
+### Section 2
+- `Language: Korean` marker at the top of a document keeps it Korean; always answer in Korean.
+- interview-me moves in; Hold your position; Decisions; The right layer (kept).
+- Trigger words: 쉘로 실행, 창 띄워, 보여줘 (open the named image or document with the Windows default app, `Start-Process`, no asking; also
+  a window permission word), 캡처 봐 (the newest files in `D:\CM\Captures\` root; the first use per computer asks once whether Snipping
+  Tool saves there and records `on (<date>)` in the computer table), 자리 비울거야, 머지해, worktree 정리, 백로그에 적어둬.
+- "쉘로 실행": the procedure lives in Projects; the run targets stay in the project.
+
+### Section 3 (two lines)
+- Report in the same turn; never end with "later" without a real wake-up.
+- A check passed only when its own summary line (counts) and its own exit code say so; a pipe's exit code (`| tail`, `| grep`) is no
+  evidence. Save the full output to a file and read the summary from it. (2026-12-14: a `| tail -1` exit 0 nearly passed a merge.)
+
+### Section 4: all kept, plus the common folder layout `docs/{Backlog.md,intent,specs,notes,plans,archive,handoffs}` (project folders
+under `docs/`; ignored: `.claude/worktrees/`, `.herd/`) and the five docs checks above.
+
+### Section 5
+- Computer table lives in Projects (`ComputerEnvironments.md`); project-only rows in the project's table.
+- Fixed paths first: projects `C:\CM\Projects\<project>` (worktrees `<project>\.claude\worktrees\`), tools `C:\CM\Tools\`, Claude's
+  outputs `D:\CM\<project>\<set>\` (`CM_OUTPUTS`), the user's captures `D:\CM\Captures\` (`CM_CAPTURES`).
+- New computer: clone the Projects repo, `python tools/setup.py` (`--check` exits 2 and lists what is missing).
+
+### Section 6 Model usage (2026-12-14)
+- Plans: Claude $100, Codex $200 (user 2026-12-14).
+- All art and sound (effects, shaders, textures, 3D and Blender, cosmetic modelling, sound) and generated images: Codex
+  `gpt-6.3-astra` xhigh; images with Codex `imagegen`. Recraft is no longer used.
+- Everything else: Claude first (Opus: design, hard, performance or important code; Sonnet: the rest; Fable only on the user's word).
+- When Claude's limit is hit: Fable -> `gpt-6.3-astra` high, Opus -> `gpt-6.2-sol` high, Sonnet -> `gpt-6.2-sol` medium, Haiku ->
+  `gpt-6.1-terra` medium. Signal: a worker stops on a limit message; the orchestrator relaunches the same brief on the Codex model. If the
+  Claude orchestrator itself hits the limit, the user starts Codex (started first = orchestrator).
+- Cross-vendor delegation: yes, whichever vendor orchestrates.
+- Review and critique by the other vendor than the maker.
+- Kept: Fable leads; the reason stays with the named model; a named effort binds only that terminal. Codex `max`, `ultra`, `persistent`
+  only on the user's word, like Fable.
+- Source: `party-runner/.herd/model-usage.report.md` (Fable, 2026-12-14; third-party index, not measured on these projects).
+
+### Section 7: "Codex: banned" goes. In its place: Codex workers start with `--no-daemon` and get their rules from `AGENTS.md` and the brief.
+
+## Open (asked, not answered)
+- Section 8: how a Codex orchestrator gets its role text. Recommended A: `AGENTS.md` says "no hc parent: read
+  `harness/plugin/herdr/orchestrator.md`; an hc parent: read `worker.md`". B: a Codex start hook.
+- Sections 9-16 not reviewed yet.
+
+## Go-live tasks
+- Rename the draft to `AGENTS.md` + `CLAUDE.md` (`@AGENTS.md`) + `.cmroot`; `setup.py`: Codex `project_root_markers`, install
+  `global/AGENTS.md` to both homes.
+- `global/bin/claude-fresh.cmd.in` and `claude-tg.cmd.in`: also clear `CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS` (found 2026-12-14: a
+  `claude-fresh` session launched from a Claude shell read no `CLAUDE.md`).
+- party-runner: `AGENTS.md` (the old Codex guide) becomes the rule body; move what is still useful (the render loop, bean clips) to
+  `docs/`; nested `CLAUDE.md` files become `AGENTS.md` + one line; undo "Codex: banned" in `CLAUDE.md`, `docs/Codex.md` and the effects and
+  Blender router rows; trim what moved to Projects; remove the temporary section of `global/CLAUDE.md`.
+- `~/.codex/config.toml`: the `party-runner` marketplace points at the old path `C:\CM\Godot\party-runner`.
+- **Blender MCP vs headless for Codex (test, user 2026-12-14):** Codex built Blender work headless until 2026-12-13
+  (`<blender> -b --python <script>`, the render loop of `docs/Codex.md`). Build one same prop both ways with Codex (headless; with the
+  Blender MCP added to `~/.codex/config.toml`), judge both with the same critic checklist and an in-game Movie Maker capture. If MCP wins:
+  look and tweak live through MCP, but the final result is saved as a script (`art/props/*.py`) so it can be rebuilt. Check the sound tools
+  the same way.
+- Model table trial: one real job (a small bug fix) on Opus high and on `gpt-6.2-sol` high with the same brief; compare tests, rule
+  breaks, time, limit used; adjust the table with the date.
+- Godot .NET performance rules 1-11 -> a Projects doc; `templates/new-project/`; `tools/handoffs.sh` -> Projects (parametrize `prototype`);
+  split the draft's Away mode and Visual work sections into Projects `docs/`.
+- JM computer: pull/clone and `setup.py`; move its Godot and Blender; copy the memory folder `C--party-runner` to the new name.

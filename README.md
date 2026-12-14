@@ -14,7 +14,7 @@ each has its own repo. A new top folder of this repo is added to the whitelist i
 | Folder | Holds |
 |---|---|
 | `global/` | the source of `~/.claude/` and `~/.local/bin/` files: `CLAUDE.md` (the user's global instructions), `bin/*.cmd.in` (the `claude-tg` and `claude-fresh` launchers; `{CLAUDE_EXE}` is filled in at install), `telegram-on.json`, `notify.ps1` (the Stop hook's notification), `settings.merge.json` (the keys of `~/.claude/settings.json` this repo owns) |
-| `harness/skills/` | user-level skills, linked into `~/.claude/skills/` |
+| `harness/plugin/` | the Claude Code plugin `projects`: hooks, skills and the herdr role texts every project shares ("The `projects` plugin" below) |
 | `tools/` | `setup.py`, the one install script |
 
 No tracked file names a path of one computer: the script finds them at install time.
@@ -39,10 +39,29 @@ What it installs:
 4. `~/.claude/telegram-on.json`, `~/.claude/notify.ps1`.
 5. `~/.claude/settings.json`: sets the Stop hook and `telegram@claude-plugins-official: false`, deletes the `omc`
    marketplace; every other key stays.
-6. `~/.claude/skills/<name>`: a directory junction to `harness/skills/<name>` (a plain folder is replaced only when its
-   content equals the repo copy).
+6. `~/.claude/skills/projects`: a directory junction to `harness/plugin` (a plain folder is replaced only when its
+   content equals the repo copy). The old junction `~/.claude/skills/interview-me` (it pointed into this repo) is removed:
+   the link only, never its target.
 
 Before a file or folder is replaced, the old one is copied to `~/.claude/backups/setup-<yyyymmdd-HHMMSS>/`.
+
+## The `projects` plugin
+`harness/plugin/` is a Claude Code plugin (`.claude-plugin/plugin.json`, name `projects`). A plugin folder under
+`~/.claude/skills/<name>/` loads by itself as `<name>@skills-dir`; the junction of step 6 puts this one there, so edits in the repo
+are live at the next session (no cache copy). Check: `claude plugin list` shows `projects@skills-dir` loaded;
+`claude plugin validate harness/plugin` must pass.
+| Path | Holds |
+|---|---|
+| `hooks/hooks.json` | SessionStart: `scripts/role.mjs` (every start), `scripts/check_remote.mjs` (`startup`, `resume`); paths via `${CLAUDE_PLUGIN_ROOT}` |
+| `scripts/guard.mjs` | the cwd guard every hook script starts with |
+| `scripts/role.mjs` | in a herdr terminal (`HC_TERMINAL_ID`): prints the role text, `herdr/orchestrator.md` (no hc parent) or `herdr/worker.md` |
+| `scripts/check_remote.mjs` | fetches (10 s timeout) the repo of the cwd and this repo; when a remote branch is ahead, prints the repo, branch, count, up to 10 subjects and the state (clean, uncommitted changes, diverged) and tells the session to ask the user whether to pull. Silent when nothing is behind, in a linked worktree, for a branch with no upstream, or when the fetch fails |
+| `herdr/` | the herdr role texts (`orchestrator.md`, `worker.md`) |
+| `skills/` | shared skills (`interview-me`, shown as `projects:interview-me`) |
+
+**cwd guard.** The plugin loads in every session on the computer, also outside `C:\CM\Projects`. So every hook script first reads
+the hook input's `cwd` and exits 0 without output unless it is `C:\CM\Projects` or lies below it (case-insensitive, `\` or `/`).
+A new hook script imports `projectsSession()` from `scripts/guard.mjs` as its first step. Hook scripts are Node, no npm dependencies.
 
 ## Fixed paths (same on every computer)
 - Projects: `C:\CM\Projects\<project>`

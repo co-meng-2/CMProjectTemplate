@@ -1,0 +1,26 @@
+{
+  "description": "Projects harness: herdr role text and remote check at session start (silent outside C:\\CM\\Projects).",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/role.mjs\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/check_remote.mjs\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

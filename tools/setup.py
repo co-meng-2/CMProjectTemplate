@@ -6,7 +6,8 @@ Steps (each prints `done`, `already` or `skipped: <why>`; with --check `not set:
   c. ~/.local/bin/claude-tg.cmd, claude-fresh.cmd <- global/bin/*.cmd.in, with this computer's claude.exe
   d. ~/.claude/telegram-on.json, ~/.claude/notify.ps1 <- global/
   e. ~/.claude/settings.json: set/delete only the keys of global/settings.merge.json, keep every other key
-  f. ~/.claude/skills/interview-me: a directory junction to harness/skills/interview-me
+  f. ~/.claude/skills/projects: a directory junction to harness/plugin (the `projects` plugin, loaded as
+     projects@skills-dir); the old junction ~/.claude/skills/interview-me into the repo is removed (the link only)
 Before a file or folder in ~/.claude or ~/.local/bin is replaced, the old one is copied to
 ~/.claude/backups/setup-<yyyymmdd-HHMMSS>/. Idempotent.
 
@@ -323,37 +324,65 @@ def make_junction(link: Path, target: Path) -> None:
     _winapi.CreateJunction(str(target), str(link))
 
 
-def step_skills(run: Run) -> None:
-    print("== f. skills")
-    for src in sorted(p for p in (HARNESS / "skills").iterdir() if p.is_dir()):
-        link = CLAUDE_DIR / "skills" / src.name
-        label = f"{link} -> {src}"
-        target = junction_target(link)
-        if target is not None and os.path.normcase(str(target.resolve())) == os.path.normcase(str(src.resolve())):
-            run.report(label, "already")
-            continue
-        if target is not None:
-            why = f"points to {target}, not the repo"
-            if run.check:
-                run.not_set(label, why)
-            else:
-                run.skipped(label, why + "; remove the link by hand")
-            continue
-        if link.exists() and not link.is_dir():
-            run.skipped(label, "a file stands there")
-            continue
-        if link.is_dir() and not same_tree(link, src):
-            run.skipped(label, "the existing folder differs from the repo copy; merge it into the repo first")
-            continue
+PLUGIN_LINK = CLAUDE_DIR / "skills" / "projects"
+OLD_LINKS = ("interview-me",)  # junctions of the time before the plugin; removed when they point into this repo
+
+
+def points_into_repo(target: Path) -> bool:
+    t = os.path.normcase(os.path.abspath(target))
+    r = os.path.normcase(str(REPO.resolve()))
+    return t == r or t.startswith(r + os.sep)
+
+
+def remove_junction(link: Path) -> None:
+    """Remove a junction or directory symlink itself, never its target."""
+    os.rmdir(link)  # on a junction/dir symlink this unlinks; it never recurses into the target
+
+
+def step_plugin(run: Run) -> None:
+    print("== f. projects plugin")
+    src = HARNESS / "plugin"
+    link = PLUGIN_LINK
+    label = f"{link} -> {src}"
+    target = junction_target(link)
+    if target is not None and os.path.normcase(str(target.resolve())) == os.path.normcase(str(src.resolve())):
+        run.report(label, "already")
+    elif target is not None:
+        why = f"points to {target}, not the repo"
         if run.check:
-            run.not_set(label, "a plain folder (same content)" if link.is_dir() else "missing")
-            continue
+            run.not_set(label, why)
+        else:
+            run.skipped(label, why + "; remove the link by hand")
+    elif link.exists() and not link.is_dir():
+        run.skipped(label, "a file stands there")
+    elif link.is_dir() and not same_tree(link, src):
+        run.skipped(label, "the existing folder differs from the repo copy; merge it into the repo first")
+    elif run.check:
+        run.not_set(label, "a plain folder (same content)" if link.is_dir() else "missing")
+    else:
         if link.is_dir():
             run.backup(link)
             shutil.rmtree(link)
         link.parent.mkdir(parents=True, exist_ok=True)
         make_junction(link, src)
         run.report(label, "done")
+
+    for name in OLD_LINKS:
+        old = CLAUDE_DIR / "skills" / name
+        olabel = f"old junction {old}"
+        target = junction_target(old)
+        if target is None:
+            if old.exists():
+                run.report(olabel, "skipped: a real folder, not a junction; left alone")
+            else:
+                run.report(olabel, "already (gone)")
+        elif not points_into_repo(target):
+            run.report(olabel, f"skipped: points to {target}, outside the repo; left alone")
+        elif run.check:
+            run.not_set(olabel, f"still there (-> {target})")
+        else:
+            remove_junction(old)
+            run.report(olabel, "done (removed the link; the target stays)")
 
 
 # ---------------------------------------------------------------- main
@@ -368,7 +397,7 @@ def main() -> int:
     step_wrappers(run)
     step_support_files(run)
     step_settings(run)
-    step_skills(run)
+    step_plugin(run)
 
     print(SNIPPING_NOTE)
     if run.failed:

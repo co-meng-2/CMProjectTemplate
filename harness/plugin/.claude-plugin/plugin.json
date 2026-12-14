@@ -1,0 +1,5 @@
+{
+  "name": "projects",
+  "version": "0.1.0",
+  "description": "Shared harness of every project under C:\\CM\\Projects: the herdr role text, the remote check, shared skills. Its hooks do nothing outside C:\\CM\\Projects."
+}

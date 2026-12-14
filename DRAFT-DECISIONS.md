@@ -95,8 +95,15 @@ under `docs/`; ignored: `.claude/worktrees/`, `.herd/`) and the five docs checks
   (interactive, never `codex exec`). Why: workers write outside the worktree (`D:\CM\<project>`), use the network and ports, and nobody
   answers an approval request. Go-live: try it once (a window run, a capture to `D:\CM`, `hc send` back).
 
+### Section 12 Launching programs and windows (2026-12-14)
+- Kept: work windows without asking (the worker's permission; the orchestrator hands runs over); close what you start; no editor open on a
+  project another run imports or builds; never the default port (random free port 48000-58999, say which); "쉘로 실행" procedure here, run
+  targets in the project, gdh in the global file.
+- Window permission words: "쉘로 실행", "창 띄워", "보여줘".
+- Dropped: "parallel streams only for independent work; dependent work in order" (common sense; heavy runs take turns: section 9).
+
 ## Open (asked, not answered)
-- Sections 12-16 not reviewed yet.
+- Sections 13-16 not reviewed yet.
 
 ## Go-live tasks
 - Rename the draft to `AGENTS.md` + `CLAUDE.md` (`@AGENTS.md`) + `.cmroot`; `setup.py`: Codex `project_root_markers`, install

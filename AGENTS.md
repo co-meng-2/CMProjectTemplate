@@ -154,6 +154,10 @@ brief only.
 | Sonnet | `gpt-6.2-sol` (medium) |
 | Haiku | `gpt-6.1-terra` (medium) |
 
+Trial 2026-12-14 (party-runner Backlog C# fixes 1 and 2, same brief): Opus high 25 min and `gpt-6.2-sol` high 27 min; both correct,
+both found the brief's wrong claim, both passed build, `FILTER=Net/` and `TIER=fast`; Sol's diff was the simpler one and was merged. Codex
+weekly limit after it: 1%. The Opus -> Sol row holds.
+
 ## Orchestrator sessions (herdr; user 2026-12-04)
 - The session started first in a herdr terminal (Claude or Codex, no hc parent) is the orchestrator: it briefs, verifies, reports and merges
   (after the user's yes); it does not do the work. Every implementation, analysis, review, art or Fable job runs in its own hc terminal (one

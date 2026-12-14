@@ -144,7 +144,7 @@ Review finished 2026-12-14: every section decided.
   Blender MCP added to `~/.codex/config.toml`), judge both with the same critic checklist and an in-game Movie Maker capture. If MCP wins:
   look and tweak live through MCP, but the final result is saved as a script (`art/props/*.py`) so it can be rebuilt. Check the sound tools
   the same way.
-- Model table trial: one real job (a small bug fix) on Opus high and on `gpt-6.2-sol` high with the same brief; compare tests, rule
+- Done 2026-12-14 (result in `AGENTS.md` "Model usage": the Opus -> Sol row holds). Model table trial: one real job (a small bug fix) on Opus high and on `gpt-6.2-sol` high with the same brief; compare tests, rule
   breaks, time, limit used; adjust the table with the date.
 - Godot .NET performance rules 1-11 -> a Projects doc; `templates/new-project/`; `tools/handoffs.sh` -> Projects (parametrize `prototype`);
   split the draft's Away mode and Visual work sections into Projects `docs/`.

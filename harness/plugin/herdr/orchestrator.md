@@ -23,7 +23,8 @@ exact thing yourself. When unsure, delegate.
   is a **lead**, not the whole task: the brief names the reason and the parts that may go down ("Fable leads; it does <reason> itself; it
   may delegate only <parts>"), and the Fable worker hands only those parts to child terminals; a named effort is passed to that terminal
   only; its children's effort is the lead's choice, at most `xhigh` (`worker.md`).
-- One worker = one branch = one git worktree, created and cleaned by the project's worktree rules.
+- One worker = one branch = one git worktree at `C:/CM/Projects/.worktrees/<project>/<name>` (`git worktree add <that path> -b <branch>`
+  or the project's worktree tool; never inside a checkout), created and cleaned by the project's worktree rules.
 - Write the brief to `<main checkout>/.herd/<name>.brief.md`: first the full text of `worker.md` (`harness/plugin/herdr/worker.md`; a
   worktree session may get no hook, so the brief carries the worker rules), then the goal, the worker's model and effort, the files it may
   touch, the done criterion, the check command, the report path `.herd/<name>.report.md`, and every line `AGENTS.md` requires in a brief
@@ -36,7 +37,8 @@ exact thing yourself. When unsure, delegate.
   **Codex:** interactive as above, never `codex exec` (it refuses approval requests and nobody answers them). Then check
   `first_message.sent`; if false, `hc read <name>` before resending.
 - A Claude worker stopped on "Allow external CLAUDE.md file imports?" is asking about our own rule file: answer Yes with
-  `hc keys <name> down enter`.
+  `hc keys <name> down enter`. A Codex worker stopped on "Trust this folder?" (once per repo per computer): answer "Trust and continue"
+  with `hc keys <name> enter`.
 - A worker that stops on a usage-limit message: relaunch the same brief on the Codex model of the fallback table (`AGENTS.md` "Model
   usage") in the same worktree.
 - Wait with `hc wait --children all` or `any`, one wait per tool call, never sleep or poll. A message tagged `<hc from=...>` is a child's

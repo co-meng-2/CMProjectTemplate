@@ -18,7 +18,8 @@ for everything else. **One row per thing, one column per computer.**
 | `JM` | `wo248` | the second value column |
 
 ## Fixed paths (the same on every computer; user 2026-12-14)
-- Projects: `C:\CM\Projects\<project>`; a project's worktrees inside it: `C:\CM\Projects\<project>\.claude\worktrees\<name>`.
+- Projects: `C:\CM\Projects\<project>`; every worktree: `C:\CM\Projects\.worktrees\<project>\<name>` (the Projects repo's own:
+  `.worktrees\projects\<name>`; old ones may still sit in `<project>\.claude\worktrees\`).
 - Tools: on `C:`, under `C:\CM\Tools\`: Godot `C:\CM\Tools\Godot\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe`,
   Blender `C:\CM\Tools\Blender\blender.exe`. `python tools/setup.py --check` prints `missing` for a fixed tool path that is not there.
 - Claude's outputs (captures, renders, mockups, brainstorm sessions): `D:\CM\<project>\<set>\` (user variable `CM_OUTPUTS` = `D:\CM`, the root; `<project>` = the folder name under `C:\CM\Projects`; set by `tools/setup.py`).

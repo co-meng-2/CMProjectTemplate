@@ -8,7 +8,9 @@ of one project. A line stays only if its absence once caused a real mistake (rea
 - Rules live in `AGENTS.md`; each `CLAUDE.md` is the single line `@AGENTS.md`. Edit only `AGENTS.md` (user 2026-12-14; Claude reads
   `AGENTS.md` only through that import, tested 2026-12-14).
 - Claude asks "Allow external CLAUDE.md file imports?" once per project per computer (this file is outside the project folder): answer Yes;
-  it is stored per repo in `~/.claude.json` and worktrees reuse it (user 2026-12-14).
+  it is stored per repo in `~/.claude.json` and worktrees reuse it (user 2026-12-14). Codex asks "Trust this folder?" once per repo per
+  computer (stored for the repo root in `~/.codex/config.toml`; worktrees reuse it): answer "Trust and continue", for a worker
+  `hc keys <worker> enter` (user 2026-12-14; neither dialog came back in a worktree under `.worktrees`, tested 2026-12-14).
 - Order: the global file (`~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, both from `global/AGENTS.md`), this file, the project's
   `AGENTS.md`, its nested ones. A project's file wins where it states a different rule for that project; the user's word in the conversation
   wins over all (user 2026-12-14).
@@ -90,7 +92,7 @@ of one project. A line stays only if its absence once caused a real mistake (rea
   deferred decision is a backlog line with its trigger; unfinished work of a branch is that branch's handoff file. Never one shared handoff
   file.
 - Folder layout of a project: `docs/Backlog.md`, `docs/intent/`, `docs/specs/`, `docs/notes/`, `docs/plans/`, `docs/archive/`,
-  `docs/handoffs/`; ignored: `.claude/worktrees/`, `.herd/`.
+  `docs/handoffs/`; ignored: `.claude/worktrees/` (old worktrees), `.herd/`.
 - The docs check (the project's command, or by hand with grep before a merge when it has none) finds: a dead path, a number in a document
   that disagrees with the code, a missing or wrong `Status:` line, a handoff file left in the tree, the state of a piece inside a rule
   document.
@@ -99,8 +101,9 @@ of one project. A line stays only if its absence once caused a real mistake (rea
 - The projects are worked on from more than one computer. No `AGENTS.md`, workflow or brief holds a path of one computer: it names a row of
   the computer table, `C:\CM\Projects\ComputerEnvironments.md` (one row per thing, one column per computer); a project's own rows live in
   the project's table.
-- Fixed paths, the same everywhere, come first: projects `C:\CM\Projects\<project>` (worktrees `<project>\.claude\worktrees\`), tools
-  `C:\CM\Tools\`, your outputs `D:\CM\<project>\<set>\` (`CM_OUTPUTS`), the user's captures `D:\CM\Captures\` (`CM_CAPTURES`).
+- Fixed paths, the same everywhere, come first: projects `C:\CM\Projects\<project>` (worktrees
+  `C:\CM\Projects\.worktrees\<project>\<name>`), tools `C:\CM\Tools\`, your outputs `D:\CM\<project>\<set>\` (`CM_OUTPUTS`), the
+  user's captures `D:\CM\Captures\` (`CM_CAPTURES`).
 - Before you use a path or tool that differs between computers, run `hostname` and take that host's column. A `?` cell or an unknown host:
   ask the user, then write the answer there in the same session, with the date. Never guess a path; never write a secret, a token or a share
   link into the table.
@@ -182,6 +185,12 @@ brief only.
 - A branch that merges leaves no handoff file. One that stops unfinished commits `<handoff folder>/<branch, "/" as "-">.md` on that branch
   (what is done; what is left, as exact next steps with paths and run commands; what is blocked and on whom; which gate ran or did not),
   pushes the branch and does not merge.
+- **Where worktrees live** (user 2026-12-14). Every worktree of every project is `C:\CM\Projects\.worktrees\<project>\<name>` (the
+  Projects repo's own: `<project>` = `projects`), made with `git worktree add C:/CM/Projects/.worktrees/<project>/<name> -b <branch>` or
+  the project's worktree tool; never inside a checkout. Why: Codex reads every `AGENTS.md` from `C:\CM\Projects` down to its folder, so a
+  worktree inside the project loaded the main checkout's `AGENTS.md` and its own (the rules came twice; a rule branch loaded old and new).
+  Make them with `git worktree add`; never Claude's built-in worktree feature (`claude --worktree`, EnterWorktree, Agent
+  `isolation: "worktree"`): it puts them in `<repo>/.claude/worktrees/` and no setting moves it (user 2026-12-14).
 - **Worktrees.** A worktree whose work is merged is removed in the same turn as the merge, with the project's cleanup tool when it has one,
   else `git worktree remove` and `git branch -d`; a branch merged into the local main branch is removable without a push. Never `--force` or
   `-D`, never the main checkout or a remote branch, never one that holds unmerged work or is not yours (name it to the user instead). Before

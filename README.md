@@ -41,6 +41,8 @@ No tracked file names a path of one computer: the script finds them at install t
    `~/.codex/config.toml` holds the `hooks.state` entries for `~/.codex/hooks.json`.
 5. The first Claude session in each project shows "Allow external CLAUDE.md file imports?" once (`C:\CM\Projects\CLAUDE.md` imports
    `AGENTS.md` from outside the project folder): choose Yes. The answer is stored per repo in `~/.claude.json`; worktrees reuse it.
+6. The first Codex session in each project shows "Trust this folder?" once: choose "Trust and continue" (in a worker terminal:
+   `hc keys <worker> enter`). It is stored for the repo root in `~/.codex/config.toml`; worktrees reuse it.
 
 Python stdlib only, Windows. Each step prints `done`, `already` or `skipped: <why>`, so it can be re-run.
 Change a global file in the repo, never in `~/.claude/` or `~/.codex/`, then re-run the script.
@@ -96,4 +98,4 @@ A new hook script imports `projectsSession()` from `scripts/guard.mjs` as its fi
 
 ## Fixed paths (same on every computer)
 The list and every computer's values: `ComputerEnvironments.md` "Fixed paths". In short: projects `C:\CM\Projects\<project>` (worktrees
-inside it), tools `C:\CM\Tools\`, Claude's outputs `D:\CM\<project>\<set_name>\` (`CM_OUTPUTS` = `D:\CM`), the user's screenshots `D:\CM\Captures\` only (`CM_CAPTURES`).
+`C:\CM\Projects\.worktrees\<project>\<name>`, never inside a checkout: `AGENTS.md` "Branches and merging"), tools `C:\CM\Tools\`, Claude's outputs `D:\CM\<project>\<set_name>\` (`CM_OUTPUTS` = `D:\CM`), the user's screenshots `D:\CM\Captures\` only (`CM_CAPTURES`).

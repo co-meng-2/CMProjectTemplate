@@ -16,7 +16,8 @@ The rules below say "the project's ..." for these; a project that names none use
 - Its main branch [`main`].
 - Its build command (a clean build = 0 errors), its test runner, the run at the end of a task and the merge gate.
 - Its documentation router (which documents to read for which work, where results are recorded) and its nested `CLAUDE.md` files.
-- Its computer table [`docs/ComputerEnvironments.md`], its backlog [`docs/Backlog.md`], its handoff folder [`docs/handoffs/`], its archive
+- Its own computer rows [`docs/ComputerEnvironments.md`: only the paths that project alone uses; the facts of every computer, the tools and
+  the fixed paths are `<Projects>/ComputerEnvironments.md`], its backlog [`docs/Backlog.md`], its handoff folder [`docs/handoffs/`], its archive
   folder [`docs/archive/`].
 - The run line of "쉘로 실행" (which scene or program tests which work) and the port a run must never use.
 - Its own trigger words and its own tools (a worktree cleanup script, a gate script), when it has them.

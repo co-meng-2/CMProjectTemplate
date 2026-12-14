@@ -6,9 +6,12 @@ contains a project.
 
 ## Whitelist rule
 `.gitignore` ignores everything at the top level (`/*`) and un-ignores only `/.gitignore`, `/README.md`,
-`/CLAUDE.draft.md`, `/tools/`, `/global/` and `/harness/`. Every project folder (also a future one) stays ignored;
+`/CLAUDE.draft.md`, `/ComputerEnvironments.md`, `/tools/`, `/global/` and `/harness/`. Every project folder (also a future one) stays ignored;
 each has its own repo. A new top folder of this repo is added to the whitelist in the same commit.
 `CLAUDE.draft.md` is a draft of the shared Claude instructions; its name keeps Claude Code from loading it.
+
+`ComputerEnvironments.md` is the table of every computer (tool paths, folders, the machine profile), one column per `hostname`, for
+every project; a project keeps only its own rows in its `docs/ComputerEnvironments.md`.
 
 ## Folders
 | Folder | Holds |
@@ -42,6 +45,8 @@ What it installs:
 6. `~/.claude/skills/projects`: a directory junction to `harness/plugin` (a plain folder is replaced only when its
    content equals the repo copy). The old junction `~/.claude/skills/interview-me` (it pointed into this repo) is removed:
    the link only, never its target.
+7. Fixed tool paths (check only, never installed): the Godot console exe and Blender under `C:\CM\Tools\`; one that is not
+   there prints `<row name>: <path>: missing` and makes `--check` exit 2. Copy the tool there by hand.
 
 Before a file or folder is replaced, the old one is copied to `~/.claude/backups/setup-<yyyymmdd-HHMMSS>/`.
 
@@ -64,7 +69,5 @@ the hook input's `cwd` and exits 0 without output unless it is `C:\CM\Projects` 
 A new hook script imports `projectsSession()` from `scripts/guard.mjs` as its first step. Hook scripts are Node, no npm dependencies.
 
 ## Fixed paths (same on every computer)
-- Projects: `C:\CM\Projects\<project>`
-- Claude's captures: `D:\CM\Captures\<project>\<set_name>\`
-- The user's own screenshots (Snipping Tool): `D:\CM\Captures\` (root)
-- Old captures are not moved.
+The list and every computer's values: `ComputerEnvironments.md` "Fixed paths". In short: projects `C:\CM\Projects\<project>` (worktrees
+inside it), tools `C:\CM\Tools\`, Claude's captures `D:\CM\Captures\<project>\<set_name>\`, the user's screenshots `D:\CM\Captures\`.

@@ -8,6 +8,8 @@ Steps (each prints `done`, `already` or `skipped: <why>`; with --check `not set:
   e. ~/.claude/settings.json: set/delete only the keys of global/settings.merge.json, keep every other key
   f. ~/.claude/skills/projects: a directory junction to harness/plugin (the `projects` plugin, loaded as
      projects@skills-dir); the old junction ~/.claude/skills/interview-me into the repo is removed (the link only)
+  g. fixed tool paths (ComputerEnvironments.md "Fixed paths"): checked only, never installed; `missing` with the
+     row name when one is not there
 Before a file or folder in ~/.claude or ~/.local/bin is replaced, the old one is copied to
 ~/.claude/backups/setup-<yyyymmdd-HHMMSS>/. Idempotent.
 
@@ -385,6 +387,28 @@ def step_plugin(run: Run) -> None:
             run.report(olabel, "done (removed the link; the target stays)")
 
 
+# ---------------------------------------------------------------- g. fixed tool paths (check only)
+
+TOOLS = Path(r"C:\CM\Tools")
+FIXED_TOOLS = (  # (row name of ComputerEnvironments.md, path)
+    ("Godot 4.7.2 mono console exe",
+     TOOLS / "Godot" / "Godot_v4.7.2-stable_mono_win64" / "Godot_v4.7.2-stable_mono_win64_console.exe"),
+    ("Blender", TOOLS / "Blender" / "blender.exe"),
+)
+
+
+def step_tools(run: Run) -> None:
+    print("== g. fixed tool paths (check only)")
+    for row, path in FIXED_TOOLS:
+        label = f"{row}: {path}"
+        if path.is_file():
+            run.report(label, "already")
+        else:
+            # Never installed by this script: the user copies the tool there (ComputerEnvironments.md).
+            run.all_set = False
+            run.report(label, "missing")
+
+
 # ---------------------------------------------------------------- main
 
 def main() -> int:
@@ -398,6 +422,7 @@ def main() -> int:
     step_support_files(run)
     step_settings(run)
     step_plugin(run)
+    step_tools(run)
 
     print(SNIPPING_NOTE)
     if run.failed:

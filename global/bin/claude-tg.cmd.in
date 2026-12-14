@@ -13,4 +13,6 @@ set CLAUDE_CODE_SESSION_ATTENDED=
 set CLAUDE_CODE_ENTRYPOINT=
 set CLAUDE_CODE_EXECPATH=
 set CLAUDE_PLUGIN_DATA=
+rem a parent's folder-settings flag stops the child from reading CLAUDE.md (2026-12-14)
+set CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS=
 "{CLAUDE_EXE}" --settings "%USERPROFILE%\.claude\telegram-on.json" --channels plugin:telegram@claude-plugins-official %*

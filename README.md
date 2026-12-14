@@ -1,42 +1,56 @@
 # Projects repo
 
 Small git repo for `C:\CM\Projects`, the folder that holds every project (`party-runner`, `full-hand`, ...).
-It tracks only the files shared across projects and the user-level Claude Code setup of every computer; it never
+It tracks only the files shared across projects and the user-level Claude Code and Codex setup of every computer; it never
 contains a project.
 
-## Whitelist rule
-`.gitignore` ignores everything at the top level (`/*`) and un-ignores only `/.gitignore`, `/README.md`,
-`/CLAUDE.draft.md`, `/ComputerEnvironments.md`, `/tools/`, `/global/` and `/harness/`. Every project folder (also a future one) stays ignored;
-each has its own repo. A new top folder of this repo is added to the whitelist in the same commit.
-`CLAUDE.draft.md` is a draft of the shared Claude instructions; its name keeps Claude Code from loading it.
+- `AGENTS.md`: the rules every project shares, read by Claude and Codex. `CLAUDE.md` is the single line `@AGENTS.md` (Claude reads
+  `AGENTS.md` only through that import); edit only `AGENTS.md`.
+- `.cmroot` (empty): the Codex project-root marker. `tools/setup.py` sets `project_root_markers = [".cmroot"]` in `~/.codex/config.toml`,
+  so Codex reads this `AGENTS.md` as well as the project's (without it Codex stops at the project's git root).
+- `docs/`: shared procedures `AGENTS.md` points at (`away-mode.md`, `godot-dotnet-performance.md`).
+- `ComputerEnvironments.md`: the table of every computer (tool paths, folders, the machine profile), one column per `hostname`, for
+  every project; a project keeps only its own rows in its `docs/ComputerEnvironments.md`.
+- `DRAFT-DECISIONS.md`: the decisions of the 2026-12-14 rules review; removed when the project-side go-live lands.
 
-`ComputerEnvironments.md` is the table of every computer (tool paths, folders, the machine profile), one column per `hostname`, for
-every project; a project keeps only its own rows in its `docs/ComputerEnvironments.md`.
+## Whitelist rule
+`.gitignore` ignores everything at the top level (`/*`) and un-ignores only the files and folders above plus `/.gitignore`, `/README.md`,
+`/tools/`, `/global/` and `/harness/`. Every project folder (also a future one) stays ignored; each has its own repo. A new top file or
+folder of this repo is added to the whitelist in the same commit.
 
 ## Folders
 | Folder | Holds |
 |---|---|
-| `global/` | the source of `~/.claude/` and `~/.local/bin/` files: `CLAUDE.md` (the user's global instructions), `bin/*.cmd.in` (the `claude-tg` and `claude-fresh` launchers; `{CLAUDE_EXE}` is filled in at install), `telegram-on.json`, `notify.ps1` (the Stop hook's notification), `settings.merge.json` (the keys of `~/.claude/settings.json` this repo owns) |
-| `harness/plugin/` | the Claude Code plugin `projects`: hooks, skills and the herdr role texts every project shares ("The `projects` plugin" below) |
+| `global/` | the source of `~/.claude/`, `~/.codex/` and `~/.local/bin/` files: `AGENTS.md` (the user's global instructions, installed as `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`), `codex/hooks.json.in` (the Codex SessionStart hooks), `bin/*.cmd.in` (the `claude-tg` and `claude-fresh` launchers; `{CLAUDE_EXE}` is filled in at install), `telegram-on.json`, `notify.ps1` (the Stop hook's notification), `settings.merge.json` (the keys of `~/.claude/settings.json` this repo owns) |
+| `harness/plugin/` | the Claude Code plugin `projects`: hooks, skills and the herdr role texts every project shares ("The `projects` plugin" below); Codex runs its hook scripts through `~/.codex/hooks.json` |
+| `docs/` | shared procedures and rules `AGENTS.md` points at |
 | `tools/` | `setup.py`, the one install script |
 
 No tracked file names a path of one computer: the script finds them at install time.
 
 ## New computer
-Clone this repo to `C:\CM\Projects`, then:
-```
-python tools/setup.py           # install everything below
-python tools/setup.py --check   # print the state, change nothing (exit 0 = all set, 2 = not)
-```
-Python 3.10+, stdlib only, Windows. Each step prints `done`, `already` or `skipped: <why>`, so it can be re-run.
-Change a global file in the repo, never in `~/.claude/`, then re-run the script.
+1. Install Git, Python 3.10+, Node, Claude Code, Codex and herdr (`hc`, `herdr-app`).
+2. Clone this repo to `C:\CM\Projects` (the projects go beside it, each its own clone).
+3. Run the script:
+   ```
+   python tools/setup.py           # install everything below
+   python tools/setup.py --check   # print the state, change nothing (exit 0 = all set, 2 = not)
+   ```
+4. Once per computer (and again whenever `global/codex/hooks.json.in` changes): run `codex` outside herdr and choose "Trust all and
+   continue" on the "Hooks need review" screen (or `/hooks`). Codex skips an untrusted hook without a word; `--check` exits 2 until
+   `~/.codex/config.toml` holds the `hooks.state` entries for `~/.codex/hooks.json`.
+
+Python stdlib only, Windows. Each step prints `done`, `already` or `skipped: <why>`, so it can be re-run.
+Change a global file in the repo, never in `~/.claude/` or `~/.codex/`, then re-run the script.
+`python tools/setup.py --home <dir>` runs against a fake home (`<dir>/.claude`, `<dir>/.codex`, `<dir>/.local/bin`) and leaves the
+folders and user variables (step 1 below) alone: a test that touches nothing of the real home.
 
 What it installs:
 1. Folders: `D:\CM\Captures\` (the user's screenshots, user variable `CM_CAPTURES`) and `D:\CM\<project>\` per project for Claude's
    outputs (user variable `CM_OUTPUTS` = `D:\CM`). A project named `Captures` or `GoogleDrive` is refused. Needs a `D:` drive
    (otherwise this step changes nothing, the others still run, and the script exits 1). It refuses to create anything
    inside a Google Drive sync folder. Whether the Snipping Tool save folder is set is not detectable; set it once per computer.
-2. `~/.claude/CLAUDE.md` <- `global/CLAUDE.md`.
+2. `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` <- `global/AGENTS.md`.
 3. `~/.local/bin/claude-tg.cmd`, `claude-fresh.cmd` from `global/bin/*.cmd.in`, with this computer's `claude.exe`
    (`~/.local/bin/claude.exe`, else the npm install under `%APPDATA%\npm`, else `claude` on PATH). Warns when
    `~/.local/bin` is not on the user PATH.
@@ -48,6 +62,15 @@ What it installs:
    the link only, never its target.
 7. Fixed tool paths (check only, never installed): the Godot console exe and Blender under `C:\CM\Tools\`; one that is not
    there prints `<row name>: <path>: missing` and makes `--check` exit 2. Copy the tool there by hand.
+8. `~/.codex/hooks.json` <- `global/codex/hooks.json.in` (`{SCRIPTS}` = this repo's `harness/plugin/scripts`): SessionStart runs
+   `role.mjs` (every start) and `check_remote.mjs` (`startup`, `resume`) from the repo itself, so an edit of a script or a role text is
+   live at the next session and keeps the trust (Codex trusts a user hook by its definition only). Not a Codex plugin: a plugin runs from
+   a cache copy and any edit in its folder drops the trust.
+9. `~/.codex/config.toml`: sets only the top-level keys `model = "gpt-6.2-sol"`, `model_reasoning_effort = "high"` (the Codex
+   orchestrator's default; workers name their model at launch) and `project_root_markers = [".cmroot"]`, and moves the `party-runner`
+   marketplace source from `C:\CM\Godot\party-runner` to `C:\CM\Projects\party-runner` (only when that folder holds
+   `.agents/plugins/marketplace.json`). Every other byte stays.
+10. Codex hook trust (check only): see step 4 above.
 
 Before a file or folder is replaced, the old one is copied to `~/.claude/backups/setup-<yyyymmdd-HHMMSS>/`.
 

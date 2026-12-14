@@ -2,12 +2,15 @@
 /*
 !/.gitignore
 !/README.md
-!/CLAUDE.draft.md
+!/AGENTS.md
+!/CLAUDE.md
+!/.cmroot
 !/DRAFT-DECISIONS.md
 !/ComputerEnvironments.md
 !/tools/
 !/global/
 !/harness/
+!/docs/
 
 # Python caches
 __pycache__/

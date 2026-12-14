@@ -1,4 +1,4 @@
-// SessionStart hook of the `projects` plugin: tells the session when a remote is ahead of the local branch.
+// SessionStart hook (Claude: the `projects` plugin; Codex: ~/.codex/hooks.json): tells the session when a remote is ahead of the local branch.
 // Checks (a) the git repo of the session cwd and (b) the Projects repo itself (C:/CM/Projects).
 // Prints nothing (stdout = context for the session) when nothing is behind, outside C:\CM\Projects, in a subagent,
 // when the cwd is inside a linked git worktree, for a repo whose branch has no upstream, or when a fetch fails.
@@ -72,7 +72,7 @@ for (const r of found) {
 }
 lines.push(
   "",
-  "Before your first answer, ask the user with AskUserQuestion whether to pull. On yes and a clean, not diverged repo: " +
+  "Before your first answer, ask the user whether to pull (Claude: AskUserQuestion). On yes and a clean, not diverged repo: " +
     "`git pull --ff-only`. With uncommitted changes or diverged: do not pull; tell the user and ask what to do. " +
     "On no: do not ask again this session.",
 );

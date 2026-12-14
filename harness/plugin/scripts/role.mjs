@@ -1,6 +1,8 @@
-// SessionStart hook of the `projects` plugin: tells a Claude session its herdr role (orchestrator or worker).
+// SessionStart hook: tells a Claude or Codex session its herdr role (orchestrator or worker).
+// Claude runs it from the `projects` plugin (hooks/hooks.json), Codex from ~/.codex/hooks.json (tools/setup.py); the stdin of both
+// carries `cwd`, and both pass HC_TERMINAL_ID. One role text serves both vendors (its vendor-only lines are marked), so no vendor argument.
 // Silent (prints nothing) outside C:\CM\Projects, outside herdr, inside subagents, or when hc cannot be asked.
-// The role texts are this plugin's herdr/orchestrator.md and herdr/worker.md.
+// The role texts are herdr/orchestrator.md and herdr/worker.md beside this folder.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";

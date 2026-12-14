@@ -23,7 +23,6 @@ for everything else. **One row per thing, one column per computer.**
   Blender `C:\CM\Tools\Blender\blender.exe`. `python tools/setup.py --check` prints `missing` for a fixed tool path that is not there.
 - Claude's outputs (captures, renders, mockups, brainstorm sessions): `D:\CM\<project>\<set>\` (user variable `CM_OUTPUTS` = `D:\CM`, the root; `<project>` = the folder name under `C:\CM\Projects`; set by `tools/setup.py`).
 - The user's own screenshots (Snipping Tool): `D:\CM\Captures\` only (`CM_CAPTURES` = `D:\CM\Captures`). Old captures are not moved. `D:\CM` holds only `GoogleDrive`, `Captures` and the project output folders.
-- Codex is banned (user 2026-12-13): no Codex rows.
 
 A cell below that says "the fixed path" means the computer follows the list above.
 
@@ -37,7 +36,7 @@ A cell below that says "the fixed path" means the computer follows the list abov
 | Output folder (Claude's captures, renders, mockups) | the fixed path `D:\CM\<project>\<set>\`, `CM_OUTPUTS` set (2026-12-14); without the variable a project falls back to the old `C:\Users\wo248655\Desktop\temp\cap\claude\<set>\` | the fixed path via `CM_OUTPUTS` (?: not checked); the old fallback `C:\Users\wo248\OneDrive\바탕 화면\temp\cap\claude\<set>\` |
 | User's captures / suggestions (reference images, problem shots) | old: `C:\Users\wo248655\Desktop\temp\cap\suggestion\` (with a `README.md`); new ones: `D:\CM\Captures\` | old: `C:\Users\wo248\OneDrive\바탕 화면\temp\cap\suggestion\` (no `README.md`, 2026-11-18); new ones: `D:\CM\Captures\` |
 | Snipping Tool save folder = `D:\CM\Captures\` | ? (ask the user once, then write `on (<date>)`) | ? (ask the user once, then write `on (<date>)`) |
-| gdh (godot-hook) | `C:\Users\wo248655\Desktop\godot-hook\loader.exe`; the "쉘로 실행" launch goes through the wrapper `~/.claude/scripts/gdh-run.ps1` (it turns gdh off, runs, turns it on again); the global `CLAUDE.md` and the project's `CLAUDE.md` say who may touch gdh | none: skip the gdh steps |
+| gdh (godot-hook) | `C:\Users\wo248655\Desktop\godot-hook\loader.exe`; the "쉘로 실행" launch goes through the wrapper `~/.claude/scripts/gdh-run.ps1` (it turns gdh off, runs, turns it on again); the global file (`global/AGENTS.md`) and the project's `AGENTS.md` say who may touch gdh | none: skip the gdh steps |
 | `hc` and `herdr-app` (herdr terminals; the roles: `harness/plugin/herdr/` of this repo) | `C:\Users\wo248655\AppData\Local\Programs\herdr-core\hc` (0.1.23) and `C:\Users\wo248655\AppData\Local\Programs\herdr-app\herdr-app` (0.1.20), both on PATH (2026-12-04) | ? |
 | Backend (a project's profile server, any online backend) | none: this computer has no backend (user, 2026-12-08); a task that needs one runs on a computer that has it, or is reported as blocked | yes: the backend and its DB run on this computer (user, 2026-12-08); its details (DB kind, start command, path, port) are ? |
 | Google Drive sync folder | `D:\CM\GoogleDrive` (Drive for desktop; a synced computer folder, not My Drive; its old `release` folder held the release zip until 2026-12-12). Where My Drive shows on this computer: ? | Drive for desktop as `G:` (same Google account as `DESKTOP-D8TG2KB`); My Drive is `G:\내 드라이브` (2026-12-12); the other computer's synced folder shows as `G:\다른 컴퓨터\내 컴퓨터\GoogleDrive\` (its `release` folder was writable, 2026-12-03) |

@@ -64,6 +64,13 @@ under `docs/`; ignored: `.claude/worktrees/`, `.herd/`) and the five docs checks
 
 ### Section 7: "Codex: banned" goes. In its place: Codex workers start with `--no-daemon` and get their rules from `AGENTS.md` and the brief.
 
+### Section 9 Branches and merging (2026-12-14): all kept, plus
+- A merge permission the user gives in a conversation ("완료된건 바로바로 머지해도 돼") holds until that conversation ends: merge only
+  what passed the merge gate on the merged result; never push.
+- Worktree cleanup: a branch merged into the local main branch is removable without a push (as `worktree_clean.sh` does since 2026-12-14).
+- Keep "parallel agents never use `git stash`" (Codex workers get no harness note about it).
+- Away mode: the procedure moves to a Projects `docs/` file; `AGENTS.md` keeps the trigger line, a pointer and the never-list.
+
 ### Orchestrator model (2026-12-14)
 - The orchestrator's model is the launch default, not a hook: Claude `~/.claude/settings.json` `"model": "opus"`; Codex: `setup.py` sets
   `~/.codex/config.toml` `model = "gpt-6.2-sol"`, `model_reasoning_effort = "high"` (was `gpt-6.3-astra` medium). Workers always name

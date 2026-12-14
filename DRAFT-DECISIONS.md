@@ -139,7 +139,7 @@ Review finished 2026-12-14: every section decided.
   `docs/`; nested `CLAUDE.md` files become `AGENTS.md` + one line; undo "Codex: banned" in `CLAUDE.md`, `docs/Codex.md` and the effects and
   Blender router rows; trim what moved to Projects; remove the temporary section of `global/CLAUDE.md`.
 - `~/.codex/config.toml`: the `party-runner` marketplace points at the old path `C:\CM\Godot\party-runner`.
-- **Blender MCP vs headless for Codex (test, user 2026-12-14):** Codex built Blender work headless until 2026-12-13
+- **Done by the user (2026-12-14); its result is not recorded here yet: ask the user and write the rule.** Blender MCP vs headless for Codex (test, user 2026-12-14): Codex built Blender work headless until 2026-12-13
   (`<blender> -b --python <script>`, the render loop of `docs/Codex.md`). Build one same prop both ways with Codex (headless; with the
   Blender MCP added to `~/.codex/config.toml`), judge both with the same critic checklist and an in-game Movie Maker capture. If MCP wins:
   look and tweak live through MCP, but the final result is saved as a script (`art/props/*.py`) so it can be rebuilt. Check the sound tools

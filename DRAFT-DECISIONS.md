@@ -64,9 +64,15 @@ under `docs/`; ignored: `.claude/worktrees/`, `.herd/`) and the five docs checks
 
 ### Section 7: "Codex: banned" goes. In its place: Codex workers start with `--no-daemon` and get their rules from `AGENTS.md` and the brief.
 
+### Orchestrator model (2026-12-14)
+- The orchestrator's model is the launch default, not a hook: Claude `~/.claude/settings.json` `"model": "opus"`; Codex: `setup.py` sets
+  `~/.codex/config.toml` `model = "gpt-6.2-sol"`, `model_reasoning_effort = "high"` (was `gpt-6.3-astra` medium). Workers always name
+  their model at launch (`--model` / `-m`), so the default never decides a worker's model: a line of the brief rules.
+
 ## Open (asked, not answered)
-- Section 8: how a Codex orchestrator gets its role text. Recommended A: `AGENTS.md` says "no hc parent: read
-  `harness/plugin/herdr/orchestrator.md`; an hc parent: read `worker.md`". B: a Codex start hook.
+- Section 8: how a Codex orchestrator gets its role text. Codex has hooks (`--dangerously-bypass-hook-trust` in `codex --help`): worker
+  `codex-hooks` researches a start hook (report `party-runner/.herd/codex-hooks.report.md`). Fallback A: `AGENTS.md` says "no hc parent:
+  read `harness/plugin/herdr/orchestrator.md`; an hc parent: read `worker.md`".
 - Sections 9-16 not reviewed yet.
 
 ## Go-live tasks

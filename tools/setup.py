@@ -14,7 +14,7 @@ Steps (each prints `done`, `already` or `skipped: <why>`; with --check `not set:
   h. ~/.codex/hooks.json <- global/codex/hooks.json.in ({SCRIPTS} = harness/plugin/scripts): the SessionStart hooks
      role.mjs and check_remote.mjs for Codex
   i. ~/.codex/config.toml: set only the top-level keys model, model_reasoning_effort, project_root_markers,
-     project_doc_max_bytes, and move the
+     project_doc_max_bytes, disable_paste_burst, and move the
      party-runner marketplace source from C:\CM\Godot\party-runner to C:\CM\Projects\party-runner; every other byte stays
   j. Codex hook trust (check only): config.toml must hold a [hooks.state.'<~/.codex/hooks.json>:session_start:N:M'] entry
      for every hook of h; the user gives it once per computer (run `codex` outside herdr, choose "Trust all and continue")
@@ -494,6 +494,9 @@ CODEX_KEYS = (  # (top-level key, TOML value); every other byte of config.toml i
     # Codex cuts the project instructions (global + Projects + project AGENTS.md together) at this many bytes; its default
     # 32768 loaded only 5203 of party-runner's 10827 bytes on 2026-12-14.
     ("project_doc_max_bytes", "131072"),
+    # Without it Codex reads hc's fast typed text as a paste and turns the Enter that ends it into a newline: a child's
+    # `hc send` report stayed in the orchestrator's input box unsent (2026-12-14).
+    ("disable_paste_burst", "true"),
 )
 MARKETPLACE_TABLE = "[marketplaces.party-runner]"
 OLD_MARKETPLACE = Path(r"C:\CM\Godot\party-runner")

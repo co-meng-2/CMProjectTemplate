@@ -21,8 +21,9 @@ folder of this repo is added to the whitelist in the same commit.
 ## Folders
 | Folder | Holds |
 |---|---|
-| `global/` | the source of `~/.claude/`, `~/.codex/` and `~/.local/bin/` files: `AGENTS.md` (the user's global instructions, installed as `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`), `codex/hooks.json.in` (the Codex SessionStart hooks), `bin/*.cmd.in` (the `claude-tg` and `claude-fresh` launchers; `{CLAUDE_EXE}` is filled in at install), `telegram-on.json`, `notify.ps1` (the Stop hook's notification), `settings.merge.json` (the keys of `~/.claude/settings.json` this repo owns) |
+| `global/` | the source of `~/.claude/`, `~/.codex/` and `~/.local/bin/` files: `AGENTS.md` (the user's global instructions, installed as `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`), `codex/hooks.json.in` (the Codex SessionStart hooks), `bin/*.cmd.in` (the `claude-tg` and `claude-fresh` launchers; `{CLAUDE_EXE}` is filled in at install), `telegram-on.json`, `notify.ps1` (the Stop hook's notification), `settings.merge.json` (the keys of `~/.claude/settings.json` this repo owns), `powershell/launchers.ps1` (the PowerShell `claude`/`codex` functions with `--tg` and `--yolo`; the profile dot-sources it from the repo) |
 | `harness/plugin/` | the Claude Code plugin `projects`: hooks, skills and the herdr role texts every project shares ("The `projects` plugin" below); Codex runs its hook scripts through `~/.codex/hooks.json` |
+| `harness/codex-telegram/` | `codex --tg`: `src/relay.js` (one per session, started hidden by the PowerShell `codex` function: finds the TUI's thread in `~/.codex/sessions`, puts phone messages into it with `codex queue`, tails the rollout and sends a Telegram-started turn's answer when Codex did not call `telegram_notify`), `src/mcp-server.js` (the MCP tools `telegram_notify`, `telegram_ask`), `src/common.js`; state in `~/.codex/telegram/` |
 | `docs/` | shared procedures and rules `AGENTS.md` points at |
 | `tools/` | `setup.py`, the one install script |
 
@@ -75,6 +76,19 @@ What it installs:
    marketplace source from `C:\CM\Godot\party-runner` to `C:\CM\Projects\party-runner` (only when that folder holds
    `.agents/plugins/marketplace.json`). Every other byte stays.
 10. Codex hook trust (check only): see step 4 above.
+11. PowerShell profile (`Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1`, and PowerShell 7's when present): a marked block
+   that dot-sources `global/powershell/launchers.ps1` from the repo, so an edit there is live in the next PowerShell window. Every other
+   line of the profile stays. The CurrentUser execution policy is set to `RemoteSigned` when it is `Undefined` or `Restricted` (without it
+   neither the profile nor npm's `codex.ps1` runs).
+   - `claude [--tg] [--yolo] ...`: `--tg` turns the Telegram channel on (as `claude-tg`), `--yolo` adds `--dangerously-skip-permissions`;
+     the parent session's `CLAUDE_*` variables are cleared for the child (as `claude-fresh`).
+   - `codex [--tg] [--yolo] ...`: `--yolo` adds `--dangerously-bypass-approvals-and-sandbox`; `--tg` gives this interactive session
+     Telegram like `claude --tg` (`harness/codex-telegram`, below). One bot, one session: `claude --tg` and `codex --tg` refuse each other.
+12. Codex Telegram bridge (`harness/codex-telegram`): `npm ci` there (its `node_modules` is not in git); `[mcp_servers.telegram]` in
+   `~/.codex/config.toml` points at its `mcp-server.js` with `default_tools_approval_mode = "approve"` (step 9 writes it); the bot and the
+   user come from the Claude Telegram plugin's `~/.claude/channels/telegram/` (`.env`, `access.json`), so pair `claude --tg` first. The
+   earlier launcher `~/.local/bin/codex-tg.cmd` is removed.
+   - PowerShell only: cmd, Git Bash and the `hc run` launch lines are not affected.
 
 Before a file or folder is replaced, the old one is copied to `~/.claude/backups/setup-<yyyymmdd-HHMMSS>/`.
 

@@ -15,3 +15,6 @@
 # Python caches
 __pycache__/
 *.pyc
+
+# Codex Telegram bridge: installed by tools/setup.py
+harness/codex-telegram/node_modules/

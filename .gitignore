@@ -1,0 +1,6 @@
+# Whitelist: ignore everything at the top level, then un-ignore only the shared files.
+/*
+!/.gitignore
+!/README.md
+!/CLAUDE.draft.md
+!/tools/

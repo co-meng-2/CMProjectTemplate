@@ -122,8 +122,13 @@ under `docs/`; ignored: `.claude/worktrees/`, `.herd/`) and the five docs checks
 - The review loop's critic is the other vendor than the builder (section 6).
 - "Claude's own lesson" (measure a failed detail in the reference) becomes a plain rule.
 
-## Open (asked, not answered)
-- Section 16 not reviewed yet.
+### Section 16 Godot projects (2026-12-14)
+- Kept: headless `--import` after changed or merged assets, a fresh clone or worktree builds and imports once (user 2026-12-02); visual
+  checks from Movie Maker captures, verdict recorded.
+- Dropped: the gdh lines (they live in the global file).
+- Added: one line pointing at the Projects document of the Godot .NET performance rules (read it before runtime code).
+
+Review finished 2026-12-14: every section decided.
 
 ## Go-live tasks
 - Rename the draft to `AGENTS.md` + `CLAUDE.md` (`@AGENTS.md`) + `.cmroot`; `setup.py`: Codex `project_root_markers`, install

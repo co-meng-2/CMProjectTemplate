@@ -11,7 +11,8 @@
 #                         When CM_OUTPUTS is set (non-empty) this changes: files go to
 #                         $CM_OUTPUTS/<project>/brainstorm/<session>/ where <project> is
 #                         the first folder under C:/CM/Projects/ of --project-dir (or of
-#                         the cwd); outside it: $CM_OUTPUTS/_other/brainstorm/.
+#                         the cwd; for C:/CM/Projects/.worktrees/<project>/<name> it is
+#                         <project>); outside it: $CM_OUTPUTS/_other/brainstorm/.
 #   --host <bind-host>    Host/interface to bind (default: 127.0.0.1).
 #                         Use 0.0.0.0 in remote/containerized environments.
 #   --url-host <host>     Hostname shown in returned URL JSON.
@@ -118,7 +119,7 @@ umask 077
 SESSION_ID="$$-$(date +%s)"
 
 # Outputs live under $CM_OUTPUTS/<project>/brainstorm/ when CM_OUTPUTS is set (never in a project folder).
-# <project> = first folder under C:/CM/Projects/ of --project-dir (or of the cwd); else _other.
+# <project> = first folder under C:/CM/Projects/ of --project-dir (or of the cwd), or the one after .worktrees/; else _other.
 to_mixed_path() {
   # Windows-style path with forward slashes (Git Bash and node both accept it).
   local p="$1"
@@ -137,6 +138,8 @@ outputs_project_name() {
   local root="c:/cm/projects/"
   if [[ "$lower" == "$root"* ]]; then
     rest="${p:${#root}}"
+    # A worktree lives at C:/CM/Projects/.worktrees/<project>/<name>: the project is the folder after .worktrees.
+    if [[ "${rest,,}" == .worktrees/* ]]; then rest="${rest#*/}"; fi
     rest="${rest%%/*}"
     if [[ -n "$rest" ]]; then
       printf '%s\n' "$rest"

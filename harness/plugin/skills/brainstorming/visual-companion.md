@@ -57,8 +57,8 @@ without repeating it.
 
 **Where the files go (this setup):** when the user env `CM_OUTPUTS` is set (here `D:\CM`), the session dir is
 `$CM_OUTPUTS/<project>/brainstorm/<session>/` (port and key files in `$CM_OUTPUTS/<project>/brainstorm/`), never inside the project folder.
-`<project>` is the first folder under `C:/CM/Projects/` of `--project-dir` (or of the current directory when it is not given; worktrees under
-`.claude/worktrees/` work too); outside `C:/CM/Projects` it is `_other`. Always pass `--project-dir` anyway, so the same project (and port) is
+`<project>` is the first folder under `C:/CM/Projects/` of `--project-dir` (or of the current directory when it is not given; for a worktree
+`C:/CM/Projects/.worktrees/<project>/<name>` it is `<project>`); outside `C:/CM/Projects` it is `_other`. Always pass `--project-dir` anyway, so the same project (and port) is
 reused on restart. No `.superpowers/` folder is made, so nothing goes into `.gitignore`. `stop-server.sh` never deletes anything under `CM_OUTPUTS`.
 
 **Note (without `CM_OUTPUTS`):** Pass the project root as `--project-dir` so mockups persist in `.superpowers/brainstorm/` and survive server restarts. Without it, files go to `/tmp` and get cleaned up. Remind the user to add `.superpowers/` to `.gitignore` if it's not already there.

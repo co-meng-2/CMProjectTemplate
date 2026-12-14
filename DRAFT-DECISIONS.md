@@ -76,11 +76,21 @@ under `docs/`; ignored: `.claude/worktrees/`, `.herd/`) and the five docs checks
   `~/.codex/config.toml` `model = "gpt-6.2-sol"`, `model_reasoning_effort = "high"` (was `gpt-6.3-astra` medium). Workers always name
   their model at launch (`--model` / `-m`), so the default never decides a worker's model: a line of the brief rules.
 
+### Section 8 Orchestrator sessions (2026-12-14)
+- "Session" means whichever of Claude or Codex is started first; the rest kept (worker = hc parent; briefs; verify and re-run checks).
+- Role text for Codex: a user-level `~/.codex/hooks.json` installed by `setup.py` (SessionStart -> `harness/plugin/scripts/role.mjs`,
+  `check_remote.mjs` by absolute path). Not a Codex plugin: plugins run from a cache copy and any edit in the plugin folder drops the trust
+  (tested, `party-runner/.herd/codex-hooks.report.md`). The user trusts the hook once per computer (`codex` outside herdr, "Trust all and
+  continue"); `setup.py --check` fails while the `hooks.state` entry for that file is missing. Backup A: `AGENTS.md` also says "no hc parent:
+  read `harness/plugin/herdr/orchestrator.md`; an hc parent: read `worker.md`" (an untrusted hook is skipped silently).
+- Role texts get a Codex part (launch line, tool names); shared text stays in one file. Codex worker launch (`codex exec` refuses approval
+  requests: approval and sandbox settings) is a go-live task.
+- Briefs: a worker's model is always named at launch.
+
+### Sections 10 and 11 (2026-12-14): kept; section 11's "Running" points at section 3 for what counts as a pass.
+
 ## Open (asked, not answered)
-- Section 8: how a Codex orchestrator gets its role text. Codex has hooks (`--dangerously-bypass-hook-trust` in `codex --help`): worker
-  `codex-hooks` researches a start hook (report `party-runner/.herd/codex-hooks.report.md`). Fallback A: `AGENTS.md` says "no hc parent:
-  read `harness/plugin/herdr/orchestrator.md`; an hc parent: read `worker.md`".
-- Sections 9-16 not reviewed yet.
+- Sections 12-16 not reviewed yet.
 
 ## Go-live tasks
 - Rename the draft to `AGENTS.md` + `CLAUDE.md` (`@AGENTS.md`) + `.cmroot`; `setup.py`: Codex `project_root_markers`, install

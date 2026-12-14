@@ -3,7 +3,7 @@
 Steps (each prints `done`, `already` or `skipped: <why>`; with --check `not set: <why>` instead of `done`):
   a. folders: D:\\CM\\Captures\\ (the user's screenshots, user variable CM_CAPTURES) and D:\\CM\\<project>\\ per project
      (Claude's outputs, user variable CM_OUTPUTS = D:\\CM); a project named Captures or GoogleDrive is refused
-  b. ~/.claude/CLAUDE.md                     <- global/CLAUDE.md
+  b. ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md <- global/AGENTS.md
   c. ~/.local/bin/claude-tg.cmd, claude-fresh.cmd <- global/bin/*.cmd.in, with this computer's claude.exe
   d. ~/.claude/telegram-on.json, ~/.claude/notify.ps1 <- global/
   e. ~/.claude/settings.json: set/delete only the keys of global/settings.merge.json, keep every other key
@@ -11,11 +11,19 @@ Steps (each prints `done`, `already` or `skipped: <why>`; with --check `not set:
      projects@skills-dir); the old junction ~/.claude/skills/interview-me into the repo is removed (the link only)
   g. fixed tool paths (ComputerEnvironments.md "Fixed paths"): checked only, never installed; `missing` with the
      row name when one is not there
-Before a file or folder in ~/.claude or ~/.local/bin is replaced, the old one is copied to
+  h. ~/.codex/hooks.json <- global/codex/hooks.json.in ({SCRIPTS} = harness/plugin/scripts): the SessionStart hooks
+     role.mjs and check_remote.mjs for Codex
+  i. ~/.codex/config.toml: set only the top-level keys model, model_reasoning_effort, project_root_markers, and move the
+     party-runner marketplace source from C:\CM\Godot\party-runner to C:\CM\Projects\party-runner; every other byte stays
+  j. Codex hook trust (check only): config.toml must hold a [hooks.state.'<~/.codex/hooks.json>:session_start:N:M'] entry
+     for every hook of h; the user gives it once per computer (run `codex` outside herdr, choose "Trust all and continue")
+Before a file or folder in ~/.claude, ~/.codex or ~/.local/bin is replaced, the old one is copied to
 ~/.claude/backups/setup-<yyyymmdd-HHMMSS>/. Idempotent.
 
-  python tools/setup.py           apply
-  python tools/setup.py --check   report only; exit 0 if all set, 2 if not
+  python tools/setup.py               apply
+  python tools/setup.py --check       report only; exit 0 if all set, 2 if not
+  python tools/setup.py --home <dir>  use <dir> in place of the user home (~/.claude, ~/.codex, ~/.local/bin) and leave
+                                      step a alone: a test run that touches nothing of the real home
 Exit 1: the capture step was refused (no D: drive, or the target lies in a Google Drive sync folder);
 the other steps still run.
 """
@@ -26,6 +34,7 @@ import ctypes
 import filecmp
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -37,7 +46,18 @@ HARNESS = REPO / "harness"
 
 HOME = Path.home()
 CLAUDE_DIR = HOME / ".claude"
+CODEX_DIR = HOME / ".codex"
 LOCAL_BIN = HOME / ".local" / "bin"
+
+
+def set_home(home: Path) -> None:
+    """Point every home path at `home` (--home: a test run)."""
+    global HOME, CLAUDE_DIR, CODEX_DIR, LOCAL_BIN, PLUGIN_LINK
+    HOME = home
+    CLAUDE_DIR = HOME / ".claude"
+    CODEX_DIR = HOME / ".codex"
+    LOCAL_BIN = HOME / ".local" / "bin"
+    PLUGIN_LINK = CLAUDE_DIR / "skills" / "projects"
 
 PROJECTS = Path(r"C:\CM\Projects")
 OUTPUTS = Path(r"D:\CM")
@@ -210,11 +230,12 @@ def install_file(run: Run, src: Path, dest: Path) -> None:
     install_bytes(run, src.read_bytes(), dest)
 
 
-# ---------------------------------------------------------------- b. CLAUDE.md
+# ---------------------------------------------------------------- b. global AGENTS.md
 
 def step_claude_md(run: Run) -> None:
-    print("== b. global CLAUDE.md")
-    install_file(run, GLOBAL / "CLAUDE.md", CLAUDE_DIR / "CLAUDE.md")
+    print("== b. global AGENTS.md (Claude and Codex)")
+    install_file(run, GLOBAL / "AGENTS.md", CLAUDE_DIR / "CLAUDE.md")
+    install_file(run, GLOBAL / "AGENTS.md", CODEX_DIR / "AGENTS.md")
 
 
 # ---------------------------------------------------------------- c. launch wrappers
@@ -438,20 +459,256 @@ def step_tools(run: Run) -> None:
             run.report(label, "missing")
 
 
+# ---------------------------------------------------------------- h. Codex hooks.json
+
+def codex_hooks_bytes() -> bytes:
+    text = (GLOBAL / "codex" / "hooks.json.in").read_text(encoding="utf-8")
+    text = text.replace("{SCRIPTS}", (HARNESS / "plugin" / "scripts").resolve().as_posix())
+    json.loads(text)  # the template must stay valid JSON
+    # LF on every computer: Codex trusts the hook definition, so the bytes must not depend on git's line endings.
+    return ("\n".join(text.splitlines()) + "\n").encode("utf-8")
+
+
+def step_codex_hooks(run: Run) -> None:
+    print("== h. ~/.codex/hooks.json")
+    dest = CODEX_DIR / "hooks.json"
+    before = dest.read_bytes() if dest.is_file() else None
+    install_bytes(run, codex_hooks_bytes(), dest)
+    if not run.check and before is not None and dest.read_bytes() != before:
+        print("NOTE: the Codex hooks changed: Codex skips them until you trust them again (step j).")
+
+
+# ---------------------------------------------------------------- i. Codex config.toml
+
+CODEX_KEYS = (  # (top-level key, TOML value); every other byte of config.toml is kept
+    ("model", '"gpt-6.2-sol"'),
+    ("model_reasoning_effort", '"high"'),
+    ("project_root_markers", '[".cmroot"]'),
+)
+MARKETPLACE_TABLE = "[marketplaces.party-runner]"
+OLD_MARKETPLACE = Path(r"C:\CM\Godot\party-runner")
+NEW_MARKETPLACE = PROJECTS / "party-runner"
+KEY_RE = re.compile(r"""\s*([A-Za-z0-9_-]+|"[^"]*"|'[^']*')\s*=""")
+TRIPLE = ('"' * 3, "'" * 3)
+
+
+def toml_depth(text: str, depth: int) -> int:
+    """Bracket depth after `text`, skipping strings and comments (enough for config.toml's one-line strings)."""
+    i, n = 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == "#":
+            break
+        if c in "\"'":
+            q = text[i:i + 3] if text[i:i + 3] in TRIPLE else c
+            j = i + len(q)
+            while True:
+                j = text.find(q, j)
+                if j < 0:
+                    return depth
+                if q == '"' and text[j - 1] == "\\":
+                    j += 1
+                    continue
+                break
+            i = j + len(q)
+            continue
+        if c in "[{":
+            depth += 1
+        elif c in "]}":
+            depth -= 1
+        i += 1
+    return depth
+
+
+def top_level_keys(lines: list[str]) -> tuple[dict[str, tuple[int, int]], int]:
+    """{key: (first line, last line)} of the statements before the first table, and the index of that table's header."""
+    keys: dict[str, tuple[int, int]] = {}
+    i = 0
+    while i < len(lines):
+        if lines[i].lstrip().startswith("["):
+            return keys, i
+        m = KEY_RE.match(lines[i])
+        if m:
+            depth, j = toml_depth(lines[i][m.end():], 0), i
+            while depth > 0 and j + 1 < len(lines):
+                j += 1
+                depth = toml_depth(lines[j], depth)
+            keys[m.group(1).strip("\"'")] = (i, j)
+            i = j + 1
+            continue
+        i += 1
+    return keys, len(lines)
+
+
+def toml_string(raw: str) -> str | None:
+    raw = raw.strip()
+    if len(raw) >= 2 and raw[0] == raw[-1] == "'":
+        return raw[1:-1]
+    if len(raw) >= 2 and raw[0] == raw[-1] == '"':
+        try:
+            return json.loads(raw)
+        except json.JSONDecodeError:
+            return None
+    return None
+
+
+def norm_win(p: str) -> str:
+    if p.startswith("\\\\?\\"):
+        p = p[4:]
+    return os.path.normcase(os.path.normpath(p))
+
+
+def edit_codex_config(text: str) -> tuple[str, list[str], list[str]]:
+    """The new text, the changes made, and notes (states that need no change or that this script will not change)."""
+    eol = "\r\n" if "\r\n" in text else "\n"
+    lines = text.splitlines(keepends=True)
+    if lines and not lines[-1].endswith(("\n", "\r")):
+        lines[-1] += eol
+    changes: list[str] = []
+    notes: list[str] = []
+    for key, value in CODEX_KEYS:
+        keys, first_table = top_level_keys(lines)
+        new_line = f"{key} = {value}{eol}"
+        if key in keys:
+            a, b = keys[key]
+            if "".join(lines[a:b + 1]).split("=", 1)[1].split("#", 1)[0].strip() == value:
+                notes.append(f"{key} = {value}: already")
+                continue
+            old = " ".join(l.strip() for l in lines[a:b + 1])
+            lines[a:b + 1] = [new_line]
+            changes.append(f"{old} -> {new_line.strip()}")
+        else:
+            at = min(max((b for _, b in keys.values()), default=-1) + 1, first_table)
+            lines.insert(at, new_line)
+            changes.append(f"added {new_line.strip()}")
+
+    header = next((i for i, l in enumerate(lines) if l.strip() == MARKETPLACE_TABLE), None)
+    if header is None:
+        notes.append(f"{MARKETPLACE_TABLE}: not present, nothing to fix")
+        return "".join(lines), changes, notes
+    end = next((i for i in range(header + 1, len(lines)) if lines[i].lstrip().startswith("[")), len(lines))
+    src = next((i for i in range(header + 1, end) if (m := KEY_RE.match(lines[i])) and m.group(1) == "source"), None)
+    current = toml_string(lines[src].split("=", 1)[1]) if src is not None else None
+    if current is None:
+        notes.append(f"{MARKETPLACE_TABLE}: no readable source line; left alone")
+    elif norm_win(current) == norm_win(str(NEW_MARKETPLACE)):
+        notes.append(f"{MARKETPLACE_TABLE} source {current}: already")
+    elif norm_win(current) != norm_win(str(OLD_MARKETPLACE)):
+        notes.append(f"{MARKETPLACE_TABLE} source {current}: not the old path; left alone")
+    elif not (NEW_MARKETPLACE / ".agents" / "plugins" / "marketplace.json").is_file():
+        notes.append(f"{MARKETPLACE_TABLE}: {NEW_MARKETPLACE} has no .agents/plugins/marketplace.json; left at {current}")
+    else:
+        indent = lines[src][:len(lines[src]) - len(lines[src].lstrip())]
+        new_line = f"{indent}source = '\\\\?\\{NEW_MARKETPLACE}'{eol}"
+        changes.append(f"{MARKETPLACE_TABLE} {lines[src].strip()} -> {new_line.strip()}")
+        lines[src] = new_line
+    return "".join(lines), changes, notes
+
+
+def step_codex_config(run: Run) -> None:
+    print("== i. ~/.codex/config.toml")
+    dest = CODEX_DIR / "config.toml"
+    label = str(dest)
+    raw = dest.read_bytes() if dest.is_file() else b""
+    bom = b"\xef\xbb\xbf" if raw.startswith(b"\xef\xbb\xbf") else b""
+    try:
+        text = raw[len(bom):].decode("utf-8")
+    except UnicodeDecodeError as e:
+        run.skipped(label, f"not UTF-8 ({e}); fix it by hand first")
+        return
+    new, changes, notes = edit_codex_config(text)
+    for n in notes:
+        print(f"  {n}")
+        if "left at" in n:
+            run.all_set = False
+    if not changes:
+        run.report(label, "already")
+        return
+    if run.check:
+        run.not_set(label, "missing" if not dest.is_file() else "; ".join(changes))
+        return
+    run.backup(dest)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(bom + new.encode("utf-8"))
+    for c in changes:
+        print(f"  {c}")
+    run.report(label, "done")
+
+
+# ---------------------------------------------------------------- j. Codex hook trust (check only)
+
+TRUST_STEP = ("one-time step: run `codex` outside herdr, choose \"Trust all and continue\" on \"Hooks need review\" "
+              "(or /hooks), then run this script with --check again")
+STATE_HEADER_RE = re.compile(r"^\s*\[\s*hooks\.state\.(.+?)\s*\]\s*$")
+STATE_TABLE_RE = re.compile(r"^\s*\[\s*hooks\.state\s*\]\s*$")
+
+
+def trusted_hook_keys(text: str) -> set[tuple[str, str, str, str]]:
+    """(normalized hooks.json path, event, group, hook) of every hooks.state entry of config.toml."""
+    found = set()
+    in_state_table = False
+    for line in text.splitlines():
+        raw = None
+        m = STATE_HEADER_RE.match(line)
+        if m:
+            raw, in_state_table = m.group(1), False
+        elif STATE_TABLE_RE.match(line):
+            in_state_table = True
+            continue
+        elif line.lstrip().startswith("["):
+            in_state_table = False
+            continue
+        elif in_state_table and (k := KEY_RE.match(line)):
+            raw = k.group(1)
+        if raw is None:
+            continue
+        key = toml_string(raw)
+        if key is None or key.count(":") < 3:
+            continue
+        path, event, group, hook = key.rsplit(":", 3)
+        found.add((norm_win(path), event, group, hook))
+    return found
+
+
+def step_codex_trust(run: Run) -> None:
+    print("== j. Codex hook trust (check only)")
+    hooks = json.loads(codex_hooks_bytes())["hooks"]["SessionStart"]
+    path = norm_win(str(CODEX_DIR / "hooks.json"))
+    config = CODEX_DIR / "config.toml"
+    have = trusted_hook_keys(config.read_text(encoding="utf-8-sig")) if config.is_file() else set()
+    missing = [f"session_start:{g}:{h}" for g, group in enumerate(hooks) for h in range(len(group["hooks"]))
+               if (path, "session_start", str(g), str(h)) not in have]
+    label = f"trust of {CODEX_DIR / 'hooks.json'}"
+    if missing:
+        run.not_set(label, f"no hooks.state entry for {', '.join(missing)}")
+        print(TRUST_STEP)
+    else:
+        run.report(label, "already (an entry exists; whether its hash still matches is not checked)")
+
 # ---------------------------------------------------------------- main
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="print the state, change nothing")
-    run = Run(ap.parse_args().check)
-
-    step_captures(run)
+    ap.add_argument("--home", metavar="DIR", help="use DIR as the user home and leave step a alone (a test run)")
+    args = ap.parse_args()
+    run = Run(args.check)
+    if args.home:
+        set_home(Path(args.home).resolve())
+        print(f"home: {HOME} (test run)")
+        print("== a. output and capture folders")
+        run.report("folders and user variables", "not touched (--home)")
+    else:
+        step_captures(run)
     step_claude_md(run)
     step_wrappers(run)
     step_support_files(run)
     step_settings(run)
     step_plugin(run)
     step_tools(run)
+    step_codex_hooks(run)
+    step_codex_config(run)
+    step_codex_trust(run)
 
     print(SNIPPING_NOTE)
     if run.failed:

@@ -1,0 +1,4 @@
+{"hooks":{"SessionStart":[
+  {"hooks":[{"type":"command","command":"node \"{SCRIPTS}/role.mjs\"","timeout":10}]},
+  {"matcher":"startup|resume","hooks":[{"type":"command","command":"node \"{SCRIPTS}/check_remote.mjs\"","timeout":30}]}
+]}}

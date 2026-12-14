@@ -60,7 +60,7 @@ under `docs/`; ignored: `.claude/worktrees/`, `.herd/`) and the five docs checks
 - Review and critique by the other vendor than the maker.
 - Kept: Fable leads; the reason stays with the named model; a named effort binds only that terminal. Codex `max`, `ultra`, `persistent`
   only on the user's word, like Fable.
-- Source: `party-runner/.herd/model-usage.report.md` (Fable, 2026-12-14; third-party index, not measured on these projects).
+- Source: `docs/notes/2026-12-14-model-usage.md` (Fable, 2026-12-14; third-party index, not measured on these projects).
 
 ### Section 7: "Codex: banned" goes. In its place: Codex workers start with `--no-daemon` and get their rules from `AGENTS.md` and the brief.
 
@@ -80,7 +80,7 @@ under `docs/`; ignored: `.claude/worktrees/`, `.herd/`) and the five docs checks
 - "Session" means whichever of Claude or Codex is started first; the rest kept (worker = hc parent; briefs; verify and re-run checks).
 - Role text for Codex: a user-level `~/.codex/hooks.json` installed by `setup.py` (SessionStart -> `harness/plugin/scripts/role.mjs`,
   `check_remote.mjs` by absolute path). Not a Codex plugin: plugins run from a cache copy and any edit in the plugin folder drops the trust
-  (tested, `party-runner/.herd/codex-hooks.report.md`). The user trusts the hook once per computer (`codex` outside herdr, "Trust all and
+  (tested, `docs/notes/2026-12-14-codex-hooks.md`). The user trusts the hook once per computer (`codex` outside herdr, "Trust all and
   continue"); `setup.py --check` fails while the `hooks.state` entry for that file is missing. Backup A: `AGENTS.md` also says "no hc parent:
   read `harness/plugin/herdr/orchestrator.md`; an hc parent: read `worker.md`" (an untrusted hook is skipped silently).
 - Role texts get a Codex part (launch line, tool names); shared text stays in one file. Codex worker launch (`codex exec` refuses approval

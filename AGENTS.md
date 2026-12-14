@@ -139,7 +139,7 @@ brief only.
   from a child's summary of what it read. The brief names the reason and the parts that may go down ("Fable leads; it does <reason> itself;
   it may delegate only <parts>"); a named effort is passed to that terminal only (Claude `--effort <level>`, Codex
   `-c model_reasoning_effort=<level>`): a lead picks its children's effort itself, at most `xhigh`.
-- Source: `party-runner/.herd/model-usage.report.md` (2026-12-14; a third-party index, not measured on these projects). Change a line when a
+- Source: `docs/notes/2026-12-14-model-usage.md` (2026-12-14; a third-party index, not measured on these projects). Change a line when a
   real job shows otherwise, and write the date and the job beside it.
 
 | Claude model | Codex fallback (effort) |

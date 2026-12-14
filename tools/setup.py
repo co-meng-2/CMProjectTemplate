@@ -13,7 +13,8 @@ Steps (each prints `done`, `already` or `skipped: <why>`; with --check `not set:
      row name when one is not there
   h. ~/.codex/hooks.json <- global/codex/hooks.json.in ({SCRIPTS} = harness/plugin/scripts): the SessionStart hooks
      role.mjs and check_remote.mjs for Codex
-  i. ~/.codex/config.toml: set only the top-level keys model, model_reasoning_effort, project_root_markers, and move the
+  i. ~/.codex/config.toml: set only the top-level keys model, model_reasoning_effort, project_root_markers,
+     project_doc_max_bytes, and move the
      party-runner marketplace source from C:\CM\Godot\party-runner to C:\CM\Projects\party-runner; every other byte stays
   j. Codex hook trust (check only): config.toml must hold a [hooks.state.'<~/.codex/hooks.json>:session_start:N:M'] entry
      for every hook of h; the user gives it once per computer (run `codex` outside herdr, choose "Trust all and continue")
@@ -484,6 +485,9 @@ CODEX_KEYS = (  # (top-level key, TOML value); every other byte of config.toml i
     ("model", '"gpt-6.2-sol"'),
     ("model_reasoning_effort", '"high"'),
     ("project_root_markers", '[".cmroot"]'),
+    # Codex cuts the project instructions (global + Projects + project AGENTS.md together) at this many bytes; its default
+    # 32768 loaded only 5203 of party-runner's 10827 bytes on 2026-12-14.
+    ("project_doc_max_bytes", "131072"),
 )
 MARKETPLACE_TABLE = "[marketplaces.party-runner]"
 OLD_MARKETPLACE = Path(r"C:\CM\Godot\party-runner")

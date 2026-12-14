@@ -189,8 +189,8 @@ brief only.
   Projects repo's own: `<project>` = `projects`), made with `git worktree add C:/CM/Projects/.worktrees/<project>/<name> -b <branch>` or
   the project's worktree tool; never inside a checkout. Why: Codex reads every `AGENTS.md` from `C:\CM\Projects` down to its folder, so a
   worktree inside the project loaded the main checkout's `AGENTS.md` and its own (the rules came twice; a rule branch loaded old and new).
-  Claude's own worktrees (`claude --worktree`, EnterWorktree, Agent `isolation: "worktree"`) land there too: the `projects` plugin's
-  `WorktreeCreate` hook (`harness/plugin/scripts/worktree.mjs`). A worktree Claude adds through Bash gets no hook: give it the path.
+  Make them with `git worktree add`; never Claude's built-in worktree feature (`claude --worktree`, EnterWorktree, Agent
+  `isolation: "worktree"`): it puts them in `<repo>/.claude/worktrees/` and no setting moves it (user 2026-12-14).
 - **Worktrees.** A worktree whose work is merged is removed in the same turn as the merge, with the project's cleanup tool when it has one,
   else `git worktree remove` and `git branch -d`; a branch merged into the local main branch is removable without a push. Never `--force` or
   `-D`, never the main checkout or a remote branch, never one that holds unmerged work or is not yours (name it to the user instead). Before

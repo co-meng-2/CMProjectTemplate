@@ -1,5 +1,5 @@
 {
-  "description": "Projects harness: herdr role text and remote check at session start (silent outside C:\\CM\\Projects); Claude's own worktrees at C:\\CM\\Projects\\.worktrees\\<project>\\<name> (the default place outside it).",
+  "description": "Projects harness: herdr role text and remote check at session start (silent outside C:\\CM\\Projects).",
   "hooks": {
     "SessionStart": [
       {
@@ -18,28 +18,6 @@
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/check_remote.mjs\"",
             "timeout": 30
-          }
-        ]
-      }
-    ],
-    "WorktreeCreate": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/worktree.mjs\" create",
-            "timeout": 120
-          }
-        ]
-      }
-    ],
-    "WorktreeRemove": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/worktree.mjs\" remove",
-            "timeout": 60
           }
         ]
       }

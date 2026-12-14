@@ -85,9 +85,8 @@ are live at the next session (no cache copy). Check: `claude plugin list` shows 
 `claude plugin validate harness/plugin` must pass.
 | Path | Holds |
 |---|---|
-| `hooks/hooks.json` | SessionStart: `scripts/role.mjs` (every start), `scripts/check_remote.mjs` (`startup`, `resume`); WorktreeCreate and WorktreeRemove: `scripts/worktree.mjs`; paths via `${CLAUDE_PLUGIN_ROOT}` |
+| `hooks/hooks.json` | SessionStart: `scripts/role.mjs` (every start), `scripts/check_remote.mjs` (`startup`, `resume`); paths via `${CLAUDE_PLUGIN_ROOT}` |
 | `scripts/guard.mjs` | the cwd guard every hook script starts with |
-| `scripts/worktree.mjs` | `WorktreeCreate` / `WorktreeRemove`: Claude's own worktrees (`claude --worktree`, EnterWorktree, Agent `isolation: "worktree"`) at `C:\CM\Projects\.worktrees\<project>\<name>` (outside `C:\CM\Projects`: Claude's default `<repo>/.claude/worktrees/<name>`), branch `worktree-<name>` from the session's HEAD; removal is `git worktree remove` and `git branch -d` (never `--force` or `-D`). Runs in every session (no cwd guard: a hook replaces Claude's own worktree code) |
 | `scripts/role.mjs` | in a herdr terminal (`HC_TERMINAL_ID`): prints the role text, `herdr/orchestrator.md` (no hc parent) or `herdr/worker.md` |
 | `scripts/check_remote.mjs` | fetches (10 s timeout) the repo of the cwd and this repo; when a remote branch is ahead, prints the repo, branch, count, up to 10 subjects and the state (clean, uncommitted changes, diverged) and tells the session to ask the user whether to pull. Silent when nothing is behind, in a linked worktree, for a branch with no upstream, or when the fetch fails |
 | `herdr/` | the herdr role texts (`orchestrator.md`, `worker.md`) |
@@ -95,8 +94,7 @@ are live at the next session (no cache copy). Check: `claude plugin list` shows 
 
 **cwd guard.** The plugin loads in every session on the computer, also outside `C:\CM\Projects`. So every hook script first reads
 the hook input's `cwd` and exits 0 without output unless it is `C:\CM\Projects` or lies below it (case-insensitive, `\` or `/`).
-A new hook script imports `projectsSession()` from `scripts/guard.mjs` as its first step. The one exception is `scripts/worktree.mjs`: a
-WorktreeCreate hook replaces Claude's own worktree code in every session, so outside `C:\CM\Projects` it does Claude's default itself. Hook scripts are Node, no npm dependencies.
+A new hook script imports `projectsSession()` from `scripts/guard.mjs` as its first step. Hook scripts are Node, no npm dependencies.
 
 ## Fixed paths (same on every computer)
 The list and every computer's values: `ComputerEnvironments.md` "Fixed paths". In short: projects `C:\CM\Projects\<project>` (worktrees

@@ -7,6 +7,8 @@ of one project. A line stays only if its absence once caused a real mistake (rea
 ## How the rule files load
 - Rules live in `AGENTS.md`; each `CLAUDE.md` is the single line `@AGENTS.md`. Edit only `AGENTS.md` (user 2026-12-14; Claude reads
   `AGENTS.md` only through that import, tested 2026-12-14).
+- Claude asks "Allow external CLAUDE.md file imports?" once per project per computer (this file is outside the project folder): answer Yes;
+  it is stored per repo in `~/.claude.json` and worktrees reuse it (user 2026-12-14).
 - Order: the global file (`~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, both from `global/AGENTS.md`), this file, the project's
   `AGENTS.md`, its nested ones. A project's file wins where it states a different rule for that project; the user's word in the conversation
   wins over all (user 2026-12-14).

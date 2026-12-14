@@ -35,6 +35,8 @@ exact thing yourself. When unsure, delegate.
   ```
   **Codex:** interactive as above, never `codex exec` (it refuses approval requests and nobody answers them). Then check
   `first_message.sent`; if false, `hc read <name>` before resending.
+- A Claude worker stopped on "Allow external CLAUDE.md file imports?" is asking about our own rule file: answer Yes with
+  `hc keys <name> down enter`.
 - A worker that stops on a usage-limit message: relaunch the same brief on the Codex model of the fallback table (`AGENTS.md` "Model
   usage") in the same worktree.
 - Wait with `hc wait --children all` or `any`, one wait per tool call, never sleep or poll. A message tagged `<hc from=...>` is a child's

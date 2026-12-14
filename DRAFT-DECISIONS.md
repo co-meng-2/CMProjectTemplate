@@ -89,6 +89,12 @@ under `docs/`; ignored: `.claude/worktrees/`, `.herd/`) and the five docs checks
 
 ### Sections 10 and 11 (2026-12-14): kept; section 11's "Running" points at section 3 for what counts as a pass.
 
+### Codex worker launch (user 2026-12-14)
+- Like the Claude workers (`--dangerously-skip-permissions`): `hc run --bg --name <n> --cwd <worktree> --label role=worker -- codex
+  --no-daemon --dangerously-bypass-approvals-and-sandbox -m <model> -c model_reasoning_effort=<effort> "Read <brief> and do it."`
+  (interactive, never `codex exec`). Why: workers write outside the worktree (`D:\CM\<project>`), use the network and ports, and nobody
+  answers an approval request. Go-live: try it once (a window run, a capture to `D:\CM`, `hc send` back).
+
 ## Open (asked, not answered)
 - Sections 12-16 not reviewed yet.
 

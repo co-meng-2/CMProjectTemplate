@@ -40,7 +40,7 @@ What it installs:
    (`~/.local/bin/claude.exe`, else the npm install under `%APPDATA%\npm`, else `claude` on PATH). Warns when
    `~/.local/bin` is not on the user PATH.
 4. `~/.claude/telegram-on.json`, `~/.claude/notify.ps1`.
-5. `~/.claude/settings.json`: sets the Stop hook and `telegram@claude-plugins-official: false`, deletes the `omc`
+5. `~/.claude/settings.json`: sets the Stop hook, `telegram@claude-plugins-official: false` and `superpowers@claude-plugins-official: false`, deletes the `omc`
    marketplace; every other key stays.
 6. `~/.claude/skills/projects`: a directory junction to `harness/plugin` (a plain folder is replaced only when its
    content equals the repo copy). The old junction `~/.claude/skills/interview-me` (it pointed into this repo) is removed:
@@ -62,7 +62,7 @@ are live at the next session (no cache copy). Check: `claude plugin list` shows 
 | `scripts/role.mjs` | in a herdr terminal (`HC_TERMINAL_ID`): prints the role text, `herdr/orchestrator.md` (no hc parent) or `herdr/worker.md` |
 | `scripts/check_remote.mjs` | fetches (10 s timeout) the repo of the cwd and this repo; when a remote branch is ahead, prints the repo, branch, count, up to 10 subjects and the state (clean, uncommitted changes, diverged) and tells the session to ask the user whether to pull. Silent when nothing is behind, in a linked worktree, for a branch with no upstream, or when the fetch fails |
 | `herdr/` | the herdr role texts (`orchestrator.md`, `worker.md`) |
-| `skills/` | shared skills (`interview-me`, shown as `projects:interview-me`) |
+| `skills/` | shared skills, shown as `projects:<name>`: `interview-me` and six kept from `superpowers` 7.0.2, used on demand only: `brainstorming`, `writing-plans`, `systematic-debugging`, `verification-before-completion`, `receiving-code-review`, `writing-skills` (what changed: `skills/SUPERPOWERS.md`; license: `skills/SUPERPOWERS-LICENSE`) |
 
 **cwd guard.** The plugin loads in every session on the computer, also outside `C:\CM\Projects`. So every hook script first reads
 the hook input's `cwd` and exits 0 without output unless it is `C:\CM\Projects` or lies below it (case-insensitive, `\` or `/`).

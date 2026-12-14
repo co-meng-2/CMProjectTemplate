@@ -19,6 +19,10 @@
     {
       "path": ["enabledPlugins", "telegram@claude-plugins-official"],
       "value": false
+    },
+    {
+      "path": ["enabledPlugins", "superpowers@claude-plugins-official"],
+      "value": false
     }
   ],
   "delete": [

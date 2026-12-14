@@ -1,7 +1,8 @@
 """Set up this computer from the Projects repo (Windows, Python 3.10+, stdlib only).
 
 Steps (each prints `done`, `already` or `skipped: <why>`; with --check `not set: <why>` instead of `done`):
-  a. captures: D:\\CM\\Captures\\ and one subfolder per project, user variable CM_CAPTURES
+  a. folders: D:\\CM\\Captures\\ (the user's screenshots, user variable CM_CAPTURES) and D:\\CM\\<project>\\ per project
+     (Claude's outputs, user variable CM_OUTPUTS = D:\\CM); a project named Captures or GoogleDrive is refused
   b. ~/.claude/CLAUDE.md                     <- global/CLAUDE.md
   c. ~/.local/bin/claude-tg.cmd, claude-fresh.cmd <- global/bin/*.cmd.in, with this computer's claude.exe
   d. ~/.claude/telegram-on.json, ~/.claude/notify.ps1 <- global/
@@ -39,8 +40,13 @@ CLAUDE_DIR = HOME / ".claude"
 LOCAL_BIN = HOME / ".local" / "bin"
 
 PROJECTS = Path(r"C:\CM\Projects")
-CAPTURES = Path(r"D:\CM\Captures")
-VAR = "CM_CAPTURES"
+OUTPUTS = Path(r"D:\CM")
+CAPTURES = OUTPUTS / "Captures"
+VARS = {"CM_OUTPUTS": OUTPUTS, "CM_CAPTURES": CAPTURES}
+# D:\CM holds only these and the project output folders.
+RESERVED = {"captures", "googledrive"}
+# Made by an earlier version of this script under Captures; removed only when empty.
+OLD_CAPTURE_SUBFOLDERS = ("party-runner", "full-hand")
 NOT_PROJECTS = {"tools", "global", "harness"}
 SYNC_MARKERS = ("googledrive", "google drive", "my drive", "drivefs")
 
@@ -118,10 +124,10 @@ def read_user_env(name: str) -> str | None:
         return None
 
 
-def write_var(value: str) -> None:
+def write_var(name: str, value: str) -> None:
     import winreg
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment", 0, winreg.KEY_SET_VALUE) as k:
-        winreg.SetValueEx(k, VAR, 0, winreg.REG_SZ, value)
+        winreg.SetValueEx(k, name, 0, winreg.REG_SZ, value)
     # Tell running programs (Explorer, new shells) the environment changed.
     result = ctypes.c_size_t()
     ctypes.windll.user32.SendMessageTimeoutW(
@@ -129,19 +135,28 @@ def write_var(value: str) -> None:
 
 
 def step_captures(run: Run) -> None:
-    print("== a. captures")
+    print("== a. output and capture folders")
     if not Path("D:\\").exists():
-        print("No D: drive on this computer: nothing changed. The capture folders live on D:\\CM\\Captures.")
-        run.skipped("captures", "no D: drive")
+        print("No D: drive on this computer: nothing changed. The folders live on D:\\CM.")
+        run.skipped("folders", "no D: drive")
         run.failed = True
         return
-    if in_sync_folder(CAPTURES):
-        print(f"{CAPTURES} is inside a Google Drive sync folder: refusing to create anything there.")
-        run.skipped("captures", "inside a Google Drive sync folder")
+    if in_sync_folder(OUTPUTS):
+        print(f"{OUTPUTS} is inside a Google Drive sync folder: refusing to create anything there.")
+        run.skipped("folders", "inside a Google Drive sync folder")
         run.failed = True
         return
 
-    targets = [CAPTURES] + [CAPTURES / name for name in projects()]
+    names = []
+    for name in projects():
+        if name.lower() in RESERVED:
+            print(f"project {name!r} refused: D:\\CM\\{name} is reserved ({', '.join(sorted(RESERVED))}); "
+                  "rename the project folder.")
+            run.skipped(f"folder {OUTPUTS / name}", "reserved name")
+        else:
+            names.append(name)
+
+    targets = [OUTPUTS, CAPTURES] + [OUTPUTS / name for name in names]
     for t in targets:
         if t.is_dir():
             run.report(f"folder {t}", "already")
@@ -151,14 +166,28 @@ def step_captures(run: Run) -> None:
             t.mkdir(parents=True, exist_ok=True)
             run.report(f"folder {t}", "done")
 
-    current = read_user_env(VAR)
-    if current == str(CAPTURES):
-        run.report(f"user variable {VAR}={CAPTURES}", "already")
-    elif run.check:
-        run.not_set(f"user variable {VAR}", "not set" if current is None else "is " + current)
-    else:
-        write_var(str(CAPTURES))
-        run.report(f"user variable {VAR}={CAPTURES}", "done")
+    # Old per-project folders under Captures: remove only an empty one, never anything else.
+    for name in OLD_CAPTURE_SUBFOLDERS:
+        old = CAPTURES / name
+        if not old.is_dir():
+            continue
+        if any(old.iterdir()):
+            run.report(f"old folder {old}", "kept (not empty)")
+        elif run.check:
+            run.not_set(f"old empty folder {old}", "to remove")
+        else:
+            old.rmdir()
+            run.report(f"old empty folder {old}", "removed")
+
+    for var, path in VARS.items():
+        current = read_user_env(var)
+        if current == str(path):
+            run.report(f"user variable {var}={path}", "already")
+        elif run.check:
+            run.not_set(f"user variable {var}", "not set" if current is None else "is " + current)
+        else:
+            write_var(var, str(path))
+            run.report(f"user variable {var}={path}", "done")
 
 
 # ---------------------------------------------------------------- file install helper

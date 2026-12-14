@@ -205,8 +205,8 @@ its kind, the flow every kind shares) and make it at the widest layer it belongs
 ## Shell scripts
 - Never write `rm ... $VAR/...` with an unquoted variable (it raises a permission prompt every time): write `rm -f "${VAR:?}"/*.png` or
   `rm -rf "${OUT:?}"` (quoted; `:?` stops the command when the variable is empty or unset, so it can never delete from `/`).
-- Captures, renders and other output that is not the piece itself go under the capture folder of the computer table
-  (`<capture folder>/<set_name>/`, made with `mkdir -p`), never into the repo's tracked files.
+- Captures, renders and other output that is not the piece itself go under the output folder of the computer table
+  (`$CM_OUTPUTS/<project>/<set_name>/` = `D:\CM\<project>\<set_name>\`; made with `mkdir -p`; `D:\CM\Captures\` is the user's screenshots only), never into the repo's tracked files.
 - Textures, sounds or code from the web only under CC0 or MIT; note the source in the report.
 
 ## Measurements

@@ -32,7 +32,8 @@ Python 3.10+, stdlib only, Windows. Each step prints `done`, `already` or `skipp
 Change a global file in the repo, never in `~/.claude/`, then re-run the script.
 
 What it installs:
-1. Capture folders: `D:\CM\Captures\` and one subfolder per project, user variable `CM_CAPTURES`. Needs a `D:` drive
+1. Folders: `D:\CM\Captures\` (the user's screenshots, user variable `CM_CAPTURES`) and `D:\CM\<project>\` per project for Claude's
+   outputs (user variable `CM_OUTPUTS` = `D:\CM`). A project named `Captures` or `GoogleDrive` is refused. Needs a `D:` drive
    (otherwise this step changes nothing, the others still run, and the script exits 1). It refuses to create anything
    inside a Google Drive sync folder. Whether the Snipping Tool save folder is set is not detectable; set it once per computer.
 2. `~/.claude/CLAUDE.md` <- `global/CLAUDE.md`.
@@ -70,4 +71,4 @@ A new hook script imports `projectsSession()` from `scripts/guard.mjs` as its fi
 
 ## Fixed paths (same on every computer)
 The list and every computer's values: `ComputerEnvironments.md` "Fixed paths". In short: projects `C:\CM\Projects\<project>` (worktrees
-inside it), tools `C:\CM\Tools\`, Claude's captures `D:\CM\Captures\<project>\<set_name>\`, the user's screenshots `D:\CM\Captures\`.
+inside it), tools `C:\CM\Tools\`, Claude's outputs `D:\CM\<project>\<set_name>\` (`CM_OUTPUTS` = `D:\CM`), the user's screenshots `D:\CM\Captures\` only (`CM_CAPTURES`).

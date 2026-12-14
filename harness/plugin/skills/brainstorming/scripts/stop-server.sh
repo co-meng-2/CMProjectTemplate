@@ -4,7 +4,7 @@
 #
 # Kills the server process. Only deletes session directory if it's
 # under /tmp (ephemeral). Persistent directories (.superpowers/, and
-# anything under $CM_CAPTURES) are kept so mockups can be reviewed later.
+# anything under $CM_OUTPUTS) are kept so mockups can be reviewed later.
 
 SESSION_DIR="$1"
 
@@ -70,11 +70,11 @@ is_brainstorm_server() {
   return 0
 }
 
-is_under_captures() {
-  [[ -n "${CM_CAPTURES:-}" ]] || return 1
+is_under_outputs() {
+  [[ -n "${CM_OUTPUTS:-}" ]] || return 1
   local a b
   a="$(cygpath -m -- "$1" 2>/dev/null || printf '%s' "${1//\\//}")"
-  b="$(cygpath -m -- "$CM_CAPTURES" 2>/dev/null || printf '%s' "${CM_CAPTURES//\\//}")"
+  b="$(cygpath -m -- "$CM_OUTPUTS" 2>/dev/null || printf '%s' "${CM_OUTPUTS//\\//}")"
   a="${a,,}"; b="${b,,}"; b="${b%/}"
   [[ "$a" == "$b" || "$a" == "$b/"* ]]
 }
@@ -118,8 +118,8 @@ if [[ -f "$PID_FILE" ]]; then
   rm -f "$PID_FILE" "$SERVER_ID_FILE" "${STATE_DIR}/server.log"
   mark_stopped "stop-server.sh"
 
-  # Only delete ephemeral /tmp directories; never anything under CM_CAPTURES.
-  if [[ "$SESSION_DIR" == /tmp/* && "$SESSION_DIR" != *..* ]] && ! is_under_captures "$SESSION_DIR"; then
+  # Only delete ephemeral /tmp directories; never anything under CM_OUTPUTS.
+  if [[ "$SESSION_DIR" == /tmp/* && "$SESSION_DIR" != *..* ]] && ! is_under_outputs "$SESSION_DIR"; then
     rm -rf "${SESSION_DIR:?}"
   fi
 

@@ -21,8 +21,8 @@ for everything else. **One row per thing, one column per computer.**
 - Projects: `C:\CM\Projects\<project>`; a project's worktrees inside it: `C:\CM\Projects\<project>\.claude\worktrees\<name>`.
 - Tools: on `C:`, under `C:\CM\Tools\`: Godot `C:\CM\Tools\Godot\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe`,
   Blender `C:\CM\Tools\Blender\blender.exe`. `python tools/setup.py --check` prints `missing` for a fixed tool path that is not there.
-- Claude's captures: `D:\CM\Captures\<project>\<set>\` (user variable `CM_CAPTURES` = `D:\CM\Captures`, set by `tools/setup.py`).
-- The user's own screenshots (Snipping Tool): `D:\CM\Captures\` (the root). Old captures are not moved.
+- Claude's outputs (captures, renders, mockups, brainstorm sessions): `D:\CM\<project>\<set>\` (user variable `CM_OUTPUTS` = `D:\CM`, the root; `<project>` = the folder name under `C:\CM\Projects`; set by `tools/setup.py`).
+- The user's own screenshots (Snipping Tool): `D:\CM\Captures\` only (`CM_CAPTURES` = `D:\CM\Captures`). Old captures are not moved. `D:\CM` holds only `GoogleDrive`, `Captures` and the project output folders.
 - Codex is banned (user 2026-12-13): no Codex rows.
 
 A cell below that says "the fixed path" means the computer follows the list above.
@@ -34,7 +34,7 @@ A cell below that says "the fixed path" means the computer follows the list abov
 | Godot 4.7.2 mono console exe | the fixed path (copied from `D:\CM\Godot\Godot_v4.7.2-stable_mono_win64\` on 2026-12-14; user variable `GODOT_BIN` set to it, 2026-12-14) | not moved yet: `C:\Users\wo248\OneDrive\바탕 화면\Godot\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe` (2026-11-21; `GODOT_BIN` is not set). Copy it to the fixed path |
 | Godot 4.7.2 mono export templates | `%APPDATA%\Godot\export_templates\4.7.2.stable.mono\`: **Windows x86_64 only** (debug and release, plus consoles, `icudt_godot.dat`, `version.txt`), extracted from the official `Godot_v4.7.2-stable_mono_export_templates.tpz` on 2026-11-18; no other platform | `%APPDATA%\Godot\export_templates\4.7.2.stable.mono\`: full set (Windows, Linux, macOS, Android, iOS) |
 | Blender | the fixed path (5.2.3 LTS Release Candidate, portable, not on PATH; copied from `C:\Users\wo248655\Desktop\temp\blend\` on 2026-12-14) | not moved yet: `C:\Users\wo248\OneDrive\바탕 화면\blender\blender.exe` (5.2.3, 2026-11-18). Copy it to the fixed path |
-| Capture output folder (Claude's captures) | the fixed path, `CM_CAPTURES` set (2026-12-13); without the variable a project falls back to the old `C:\Users\wo248655\Desktop\temp\cap\claude\<set>\` | the fixed path via `CM_CAPTURES` (?: not checked); the old fallback `C:\Users\wo248\OneDrive\바탕 화면\temp\cap\claude\<set>\` |
+| Output folder (Claude's captures, renders, mockups) | the fixed path `D:\CM\<project>\<set>\`, `CM_OUTPUTS` set (2026-12-14); without the variable a project falls back to the old `C:\Users\wo248655\Desktop\temp\cap\claude\<set>\` | the fixed path via `CM_OUTPUTS` (?: not checked); the old fallback `C:\Users\wo248\OneDrive\바탕 화면\temp\cap\claude\<set>\` |
 | User's captures / suggestions (reference images, problem shots) | old: `C:\Users\wo248655\Desktop\temp\cap\suggestion\` (with a `README.md`); new ones: `D:\CM\Captures\` | old: `C:\Users\wo248\OneDrive\바탕 화면\temp\cap\suggestion\` (no `README.md`, 2026-11-18); new ones: `D:\CM\Captures\` |
 | Snipping Tool save folder = `D:\CM\Captures\` | ? (ask the user once, then write `on (<date>)`) | ? (ask the user once, then write `on (<date>)`) |
 | gdh (godot-hook) | `C:\Users\wo248655\Desktop\godot-hook\loader.exe`; the "쉘로 실행" launch goes through the wrapper `~/.claude/scripts/gdh-run.ps1` (it turns gdh off, runs, turns it on again); the global `CLAUDE.md` and the project's `CLAUDE.md` say who may touch gdh | none: skip the gdh steps |

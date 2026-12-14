@@ -102,8 +102,20 @@ under `docs/`; ignored: `.claude/worktrees/`, `.herd/`) and the five docs checks
 - Window permission words: "쉘로 실행", "창 띄워", "보여줘".
 - Dropped: "parallel streams only for independent work; dependent work in order" (common sense; heavy runs take turns: section 9).
 
+### Section 13 Shell scripts (2026-12-14)
+- Kept: quoted `"${VAR:?}"` targets (also as a guard against deleting the wrong folder); outputs under `D:\CM\<project>\<set>\`
+  (point at section 5).
+- Web material (user 2026-12-14): what is committed or shipped (a texture, sound or code copied in) only CC0 or MIT, with its source in the
+  report; material only looked at or learned from (references, examples, sounds for analysis) has no limit and is never committed.
+
+### Section 14 Measurements (2026-12-14)
+- "A measurement is not a test" stays only in section 11; here only "it may run before the user's confirm".
+- Kept: every number states its conditions; a busy machine's run is no evidence, re-run and report the discarded runs (user 2026-12-05).
+- "Look at processes and memory before a heavy run" merges into section 9's "heavy runs take turns".
+- Dropped (user 2026-12-14): "say in a timing report whether gdh was running"; also remove it from the gdh section of `global/CLAUDE.md`.
+
 ## Open (asked, not answered)
-- Sections 13-16 not reviewed yet.
+- Sections 15-16 not reviewed yet.
 
 ## Go-live tasks
 - Rename the draft to `AGENTS.md` + `CLAUDE.md` (`@AGENTS.md`) + `.cmroot`; `setup.py`: Codex `project_root_markers`, install

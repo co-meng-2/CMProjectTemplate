@@ -39,6 +39,8 @@ No tracked file names a path of one computer: the script finds them at install t
 4. Once per computer (and again whenever `global/codex/hooks.json.in` changes): run `codex` outside herdr and choose "Trust all and
    continue" on the "Hooks need review" screen (or `/hooks`). Codex skips an untrusted hook without a word; `--check` exits 2 until
    `~/.codex/config.toml` holds the `hooks.state` entries for `~/.codex/hooks.json`.
+5. The first Claude session in each project shows "Allow external CLAUDE.md file imports?" once (`C:\CM\Projects\CLAUDE.md` imports
+   `AGENTS.md` from outside the project folder): choose Yes. The answer is stored per repo in `~/.claude.json`; worktrees reuse it.
 
 Python stdlib only, Windows. Each step prints `done`, `already` or `skipped: <why>`, so it can be re-run.
 Change a global file in the repo, never in `~/.claude/` or `~/.codex/`, then re-run the script.

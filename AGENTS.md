@@ -7,6 +7,8 @@ of one project. A line stays only if its absence once caused a real mistake (rea
 ## How the rule files load
 - Rules live in `AGENTS.md`; each `CLAUDE.md` is the single line `@AGENTS.md`. Edit only `AGENTS.md` (user 2026-12-14; Claude reads
   `AGENTS.md` only through that import, tested 2026-12-14).
+- Claude asks "Allow external CLAUDE.md file imports?" once per project per computer (this file is outside the project folder): answer Yes;
+  it is stored per repo in `~/.claude.json` and worktrees reuse it (user 2026-12-14).
 - Order: the global file (`~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, both from `global/AGENTS.md`), this file, the project's
   `AGENTS.md`, its nested ones. A project's file wins where it states a different rule for that project; the user's word in the conversation
   wins over all (user 2026-12-14).
@@ -139,7 +141,7 @@ brief only.
   from a child's summary of what it read. The brief names the reason and the parts that may go down ("Fable leads; it does <reason> itself;
   it may delegate only <parts>"); a named effort is passed to that terminal only (Claude `--effort <level>`, Codex
   `-c model_reasoning_effort=<level>`): a lead picks its children's effort itself, at most `xhigh`.
-- Source: `party-runner/.herd/model-usage.report.md` (2026-12-14; a third-party index, not measured on these projects). Change a line when a
+- Source: `docs/notes/2026-12-14-model-usage.md` (2026-12-14; a third-party index, not measured on these projects). Change a line when a
   real job shows otherwise, and write the date and the job beside it.
 
 | Claude model | Codex fallback (effort) |

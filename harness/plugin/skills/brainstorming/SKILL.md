@@ -307,6 +307,9 @@ A browser tab for showing mockups, diagrams, and prototypes. It's a
 tool, not a mode: accepting it doesn't send every question to the
 browser.
 
+Session files go to `$CM_OUTPUTS/<project>/brainstorm/<session>/` (`D:\CM\<project>\brainstorm\`), never into the project folder
+(details: `visual-companion.md`).
+
 **Offer it just-in-time.** Offer it the first time one of the moments
 above comes up, never upfront. The offer is its own message with nothing
 else in it:

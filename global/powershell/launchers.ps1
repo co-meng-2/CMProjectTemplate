@@ -10,6 +10,7 @@
 #     --tg is refused while a `codex --tg` session holds the bot (one server per bot).
 #   codex [--tg] [--yolo] <codex args>
 #     --yolo  every permission on (--dangerously-bypass-approvals-and-sandbox)
+#     In a herdr terminal (HC_TERMINAL_ID set) --no-daemon is added, so the session knows its hc terminal.
 #     --tg    Telegram for this interactive session, like claude --tg: harness/codex-telegram/src/relay.js runs hidden
 #             beside it (refused while the Claude Telegram server runs). Phone messages go into this session with
 #             `codex queue` and show in the terminal; Codex answers them with the MCP tool telegram_notify (the relay
@@ -99,6 +100,10 @@ function codex {
     $pre = @()
     if ($f.Yolo) { $pre += '--dangerously-bypass-approvals-and-sandbox' }
     $rest = @($f.Rest)
+    # In a herdr terminal Codex must run its own process: on the shared daemon its shell commands and hooks get the
+    # daemon's environment, without this terminal's HC_TERMINAL_ID, so the role hook prints nothing and `hc run`
+    # records no parent (2026-12-14). `codex queue` (--tg) still reaches a --no-daemon session (tested 2026-12-14).
+    if ($env:HC_TERMINAL_ID -and -not ($rest -ccontains '--no-daemon')) { $pre += '--no-daemon' }
     if (-not $f.Tg) {
         & $exe.Source @pre @rest
         return

@@ -8,6 +8,10 @@
 # Options:
 #   --project-dir <path>  Store session files under <path>/.superpowers/brainstorm/
 #                         instead of /tmp. Files persist after server stops.
+#                         When CM_CAPTURES is set (non-empty) this changes: files go to
+#                         $CM_CAPTURES/<project>/brainstorm/<session>/ where <project> is
+#                         the first folder under C:/CM/Projects/ of --project-dir (or of
+#                         the cwd); outside it: $CM_CAPTURES/_other/brainstorm/.
 #   --host <bind-host>    Host/interface to bind (default: 127.0.0.1).
 #                         Use 0.0.0.0 in remote/containerized environments.
 #   --url-host <host>     Hostname shown in returned URL JSON.
@@ -113,7 +117,49 @@ umask 077
 # Generate unique session directory
 SESSION_ID="$$-$(date +%s)"
 
-if [[ -n "$PROJECT_DIR" ]]; then
+# Outputs live under $CM_CAPTURES/<project>/brainstorm/ when CM_CAPTURES is set (never in a project folder).
+# <project> = first folder under C:/CM/Projects/ of --project-dir (or of the cwd); else _other.
+to_mixed_path() {
+  # Windows-style path with forward slashes (Git Bash and node both accept it).
+  local p="$1"
+  if command -v cygpath >/dev/null 2>&1; then
+    cygpath -m -- "$p" 2>/dev/null && return 0
+  fi
+  printf '%s\n' "${p//\\//}"
+}
+
+captures_project_name() {
+  local p rest
+  p="$(to_mixed_path "$1")"
+  # Drop a trailing slash; match the projects root case-insensitively (Windows).
+  p="${p%/}"
+  local lower="${p,,}"
+  local root="c:/cm/projects/"
+  if [[ "$lower" == "$root"* ]]; then
+    rest="${p:${#root}}"
+    rest="${rest%%/*}"
+    if [[ -n "$rest" ]]; then
+      printf '%s\n' "$rest"
+      return 0
+    fi
+  fi
+  printf '_other\n'
+}
+
+if [[ -n "${CM_CAPTURES:-}" ]]; then
+  CAPTURES_ROOT="$(to_mixed_path "$CM_CAPTURES")"
+  CAPTURES_ROOT="${CAPTURES_ROOT%/}"
+  if [[ -n "$PROJECT_DIR" ]]; then
+    PROJECT_NAME="$(captures_project_name "$PROJECT_DIR")"
+  else
+    PROJECT_NAME="$(captures_project_name "$(pwd)")"
+  fi
+  BRAINSTORM_ROOT="${CAPTURES_ROOT}/${PROJECT_NAME}/brainstorm"
+  SESSION_DIR="${BRAINSTORM_ROOT}/${SESSION_ID}"
+  mkdir -p -- "$BRAINSTORM_ROOT"
+  export BRAINSTORM_PORT_FILE="${BRAINSTORM_ROOT}/.last-port"
+  export BRAINSTORM_TOKEN_FILE="${BRAINSTORM_ROOT}/.last-token"
+elif [[ -n "$PROJECT_DIR" ]]; then
   # Make the project dir absolute now: the script cds into its own directory
   # before starting the server, which would re-root a relative path there.
   # mkdir -p keeps the existing behavior of creating a missing project dir.

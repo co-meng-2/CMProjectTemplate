@@ -22,3 +22,7 @@
 - `verification-before-completion`, `receiving-code-review`: wording only ("TDD Red-Green", "test each").
 - `writing-skills`: the TDD framing and the `superpowers:test-driven-development` dependency were removed; the baseline-run discipline is kept but
   scoped to skill documents; example scenarios no longer use test-first as their subject; no push to a fork.
+- `brainstorming` visual companion (2026-12-14): when `CM_CAPTURES` is set, `scripts/start-server.sh` puts the session in
+  `$CM_CAPTURES/<project>/brainstorm/<session>/` (`<project>` = first folder under `C:/CM/Projects/` of `--project-dir` or the cwd, else `_other`)
+  instead of `<project-dir>/.superpowers/` or `/tmp`; `scripts/stop-server.sh` never deletes under `CM_CAPTURES`; `visual-companion.md` and
+  `SKILL.md` say so. Without `CM_CAPTURES` the behaviour is unchanged.

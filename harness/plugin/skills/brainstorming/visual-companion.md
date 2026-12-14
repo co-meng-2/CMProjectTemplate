@@ -55,7 +55,13 @@ without repeating it.
 
 **Finding connection info:** The server writes its startup JSON to `$STATE_DIR/server-info`. If you launched the server in the background and didn't capture stdout, read that file to get the URL and port. When using `--project-dir`, check `<project>/.superpowers/brainstorm/` for the session directory.
 
-**Note:** Pass the project root as `--project-dir` so mockups persist in `.superpowers/brainstorm/` and survive server restarts. Without it, files go to `/tmp` and get cleaned up. Remind the user to add `.superpowers/` to `.gitignore` if it's not already there.
+**Where the files go (this setup):** when the user env `CM_CAPTURES` is set (here `D:\CM\Captures`), the session dir is
+`$CM_CAPTURES/<project>/brainstorm/<session>/` (port and key files in `$CM_CAPTURES/<project>/brainstorm/`), never inside the project folder.
+`<project>` is the first folder under `C:/CM/Projects/` of `--project-dir` (or of the current directory when it is not given; worktrees under
+`.claude/worktrees/` work too); outside `C:/CM/Projects` it is `_other`. Always pass `--project-dir` anyway, so the same project (and port) is
+reused on restart. No `.superpowers/` folder is made, so nothing goes into `.gitignore`. `stop-server.sh` never deletes anything under `CM_CAPTURES`.
+
+**Note (without `CM_CAPTURES`):** Pass the project root as `--project-dir` so mockups persist in `.superpowers/brainstorm/` and survive server restarts. Without it, files go to `/tmp` and get cleaned up. Remind the user to add `.superpowers/` to `.gitignore` if it's not already there.
 
 **Launching the server by platform:**
 
@@ -291,7 +297,7 @@ If `$STATE_DIR/events` doesn't exist, the user didn't interact with the browser 
 bash scripts/stop-server.sh $SESSION_DIR
 ```
 
-If the session used `--project-dir`, mockup files persist in `.superpowers/brainstorm/` for later reference. Only `/tmp` sessions get deleted on stop.
+Files under `$CM_CAPTURES/<project>/brainstorm/` always persist for later reference. Without `CM_CAPTURES`: a session that used `--project-dir` persists in `.superpowers/brainstorm/`; only `/tmp` sessions get deleted on stop.
 
 ## Reference
 

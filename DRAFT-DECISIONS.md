@@ -114,8 +114,16 @@ under `docs/`; ignored: `.claude/worktrees/`, `.herd/`) and the five docs checks
 - "Look at processes and memory before a heavy run" merges into section 9's "heavy runs take turns".
 - Dropped (user 2026-12-14): "say in a timing report whether gdh was running"; also remove it from the gdh section of `global/CLAUDE.md`.
 
+### Section 15 Visual work (2026-12-14): all kept, binding for Codex art workers too, with
+- "The user's newest captures" = `D:\CM\Captures\` root (the "캡처 봐" trigger).
+- Concept batches (16-24, one idea each) made with Codex `imagegen`.
+- Pictures (user 2026-12-14): a concept or a picture is always a generated image (Codex `imagegen`), with or without the word; the
+  HTML/SVG rule of the old section 7 goes. Source images a piece needs (textures, noise, decals, masks) may be made any time.
+- The review loop's critic is the other vendor than the builder (section 6).
+- "Claude's own lesson" (measure a failed detail in the reference) becomes a plain rule.
+
 ## Open (asked, not answered)
-- Sections 15-16 not reviewed yet.
+- Section 16 not reviewed yet.
 
 ## Go-live tasks
 - Rename the draft to `AGENTS.md` + `CLAUDE.md` (`@AGENTS.md`) + `.cmroot`; `setup.py`: Codex `project_root_markers`, install

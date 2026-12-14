@@ -1,0 +1,27 @@
+{
+  "_comment": "The keys of ~/.claude/settings.json this repo owns. tools/setup.py sets each 'set' path and deletes each 'delete' path; every other key is kept. {NOTIFY_PS1} = the installed ~/.claude/notify.ps1 (forward slashes).",
+  "set": [
+    {
+      "path": ["hooks", "Stop"],
+      "value": [
+        {
+          "matcher": "*",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "powershell -ExecutionPolicy Bypass -File {NOTIFY_PS1}",
+              "timeout": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": ["enabledPlugins", "telegram@claude-plugins-official"],
+      "value": false
+    }
+  ],
+  "delete": [
+    ["extraKnownMarketplaces", "omc"]
+  ]
+}

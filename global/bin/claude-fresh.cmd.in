@@ -1,0 +1,16 @@
+@echo off
+setlocal
+rem clear the variables a parent Claude session leaves, so this session registers as a peer
+set CLAUDECODE=
+set CLAUDE_CODE_CHILD_SESSION=
+set CLAUDE_CODE_SESSION_ID=
+set CLAUDE_PID=
+set CLAUDE_EFFORT=
+set CLAUDE_CODE_MESSAGING_SOCKET=
+set CLAUDE_CODE_MESSAGING_TOKEN=
+set CLAUDE_CODE_CHILD_NOTES_DIR=
+set CLAUDE_CODE_SESSION_ATTENDED=
+set CLAUDE_CODE_ENTRYPOINT=
+set CLAUDE_CODE_EXECPATH=
+set CLAUDE_PLUGIN_DATA=
+"{CLAUDE_EXE}" %*

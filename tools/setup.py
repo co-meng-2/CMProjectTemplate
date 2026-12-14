@@ -18,6 +18,12 @@ Steps (each prints `done`, `already` or `skipped: <why>`; with --check `not set:
      party-runner marketplace source from C:\CM\Godot\party-runner to C:\CM\Projects\party-runner; every other byte stays
   j. Codex hook trust (check only): config.toml must hold a [hooks.state.'<~/.codex/hooks.json>:session_start:N:M'] entry
      for every hook of h; the user gives it once per computer (run `codex` outside herdr, choose "Trust all and continue")
+  k. PowerShell profile (Windows PowerShell, and PowerShell 7 when present): a marked block that dot-sources
+     global/powershell/launchers.ps1 from the repo (`claude`/`codex` with --tg and --yolo); the CurrentUser execution
+     policy is set to RemoteSigned when it is Undefined or Restricted (left alone under --home)
+  l. Codex Telegram bridge (`codex --tg`, harness/codex-telegram): `npm ci` there when node_modules is missing or older
+     than package-lock.json; checks the Claude Telegram pairing whose bot it uses; removes the earlier
+     ~/.local/bin/codex-tg.cmd. Step i also points [mcp_servers.telegram] in config.toml at the repo's mcp-server.js
 Before a file or folder in ~/.claude, ~/.codex or ~/.local/bin is replaced, the old one is copied to
 ~/.claude/backups/setup-<yyyymmdd-HHMMSS>/. Idempotent.
 
@@ -68,7 +74,7 @@ VARS = {"CM_OUTPUTS": OUTPUTS, "CM_CAPTURES": CAPTURES}
 RESERVED = {"captures", "googledrive"}
 # Made by an earlier version of this script under Captures; removed only when empty.
 OLD_CAPTURE_SUBFOLDERS = ("party-runner", "full-hand")
-NOT_PROJECTS = {"tools", "global", "harness"}
+NOT_PROJECTS = {"tools", "global", "harness", "docs"}
 SYNC_MARKERS = ("googledrive", "google drive", "my drive", "drivefs")
 
 SNIPPING_NOTE = (
@@ -562,6 +568,66 @@ def norm_win(p: str) -> str:
     return os.path.normcase(os.path.normpath(p))
 
 
+TELEGRAM_DIR = HARNESS / "codex-telegram"
+TELEGRAM_MCP_TABLE = "[mcp_servers.telegram]"
+
+
+def telegram_mcp_values() -> dict[str, str] | None:
+    """The keys of [mcp_servers.telegram]: node running the repo's mcp-server.js (None when node is not found)."""
+    node = shutil.which("node")
+    if not node:
+        return None
+    script = TELEGRAM_DIR / "src" / "mcp-server.js"
+    # approve: Codex runs the tools without asking; a phone conversation has nobody at the terminal to answer.
+    return {"command": f"'{Path(node)}'", "args": f"['{script}']", "default_tools_approval_mode": '"approve"'}
+
+
+def edit_telegram_mcp(lines: list[str], eol: str, changes: list[str], notes: list[str]) -> None:
+    """Point [mcp_servers.telegram] at the repo's bridge (command, args); every other key of the table stays."""
+    values = telegram_mcp_values()
+    if values is None:
+        notes.append(f"{TELEGRAM_MCP_TABLE}: node is not on PATH; left alone")
+        return
+    header = next((i for i, l in enumerate(lines) if l.strip() == TELEGRAM_MCP_TABLE), None)
+    if header is None:
+        if lines and lines[-1].strip():
+            lines.append(eol)
+        lines.append(TELEGRAM_MCP_TABLE + eol)
+        lines.extend(f"{k} = {v}{eol}" for k, v in values.items())
+        changes.append(f"added {TELEGRAM_MCP_TABLE} ({values['args']})")
+        return
+    for key, value in values.items():
+        end = next((i for i in range(header + 1, len(lines)) if lines[i].lstrip().startswith("[")), len(lines))
+        found = None
+        i = header + 1
+        while i < end:
+            m = KEY_RE.match(lines[i])
+            if m:
+                depth, j = toml_depth(lines[i][m.end():], 0), i
+                while depth > 0 and j + 1 < end:
+                    j += 1
+                    depth = toml_depth(lines[j], depth)
+                if m.group(1).strip("\"'") == key:
+                    found = (i, j)
+                    break
+                i = j + 1
+                continue
+            i += 1
+        new_line = f"{key} = {value}{eol}"
+        if found is None:
+            lines.insert(header + 1, new_line)
+            changes.append(f"{TELEGRAM_MCP_TABLE} added {new_line.strip()}")
+            continue
+        a, b = found
+        old = " ".join(l.strip() for l in lines[a:b + 1])
+        if old.split("=", 1)[1].strip() == value:
+            continue
+        lines[a:b + 1] = [new_line]
+        changes.append(f"{TELEGRAM_MCP_TABLE} {old} -> {new_line.strip()}")
+    if not any(c.startswith(TELEGRAM_MCP_TABLE) or TELEGRAM_MCP_TABLE in c for c in changes):
+        notes.append(f"{TELEGRAM_MCP_TABLE}: already")
+
+
 def edit_codex_config(text: str) -> tuple[str, list[str], list[str]]:
     """The new text, the changes made, and notes (states that need no change or that this script will not change)."""
     eol = "\r\n" if "\r\n" in text else "\n"
@@ -585,6 +651,8 @@ def edit_codex_config(text: str) -> tuple[str, list[str], list[str]]:
             at = min(max((b for _, b in keys.values()), default=-1) + 1, first_table)
             lines.insert(at, new_line)
             changes.append(f"added {new_line.strip()}")
+
+    edit_telegram_mcp(lines, eol, changes, notes)
 
     header = next((i for i, l in enumerate(lines) if l.strip() == MARKETPLACE_TABLE), None)
     if header is None:
@@ -689,6 +757,151 @@ def step_codex_trust(run: Run) -> None:
     else:
         run.report(label, "already (an entry exists; whether its hash still matches is not checked)")
 
+# ---------------------------------------------------------------- k. PowerShell launchers
+
+LAUNCHERS = GLOBAL / "powershell" / "launchers.ps1"
+PROFILE_BEGIN = "# >>> CM Projects launchers (tools/setup.py step k; edit the repo file, not this block) >>>"
+PROFILE_END = "# <<< CM Projects launchers <<<"
+POLICY_KEY = r"Software\Microsoft\PowerShell\1\ShellIds\Microsoft.PowerShell"
+POLICY_OK = {"remotesigned", "unrestricted", "bypass"}
+
+
+def documents_dir() -> Path:
+    """The user's Documents folder (often moved into OneDrive); under --home, <home>/Documents."""
+    if HOME != Path.home():
+        return HOME / "Documents"
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                            r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as k:
+            value, _ = winreg.QueryValueEx(k, "Personal")
+            return Path(os.path.expandvars(str(value)))
+    except OSError:
+        return HOME / "Documents"
+
+
+def profile_paths() -> list[Path]:
+    """Windows PowerShell 5.1's profile, and PowerShell 7's when pwsh is installed or its folder exists."""
+    docs = documents_dir()
+    paths = [docs / "WindowsPowerShell" / "Microsoft.PowerShell_profile.ps1"]
+    ps7 = docs / "PowerShell"
+    if shutil.which("pwsh") or ps7.is_dir():
+        paths.append(ps7 / "Microsoft.PowerShell_profile.ps1")
+    return paths
+
+
+def profile_block() -> str:
+    return "\r\n".join([
+        PROFILE_BEGIN,
+        f"$cmLaunchers = '{LAUNCHERS}'",
+        "if (Test-Path -LiteralPath $cmLaunchers) { . $cmLaunchers }",
+        PROFILE_END,
+    ]) + "\r\n"
+
+
+def with_profile_block(text: str) -> str:
+    """`text` with the managed block replaced, or appended when it is not there."""
+    block = profile_block()
+    start = text.find(PROFILE_BEGIN)
+    if start != -1:
+        end = text.find(PROFILE_END, start)
+        if end != -1:
+            end += len(PROFILE_END)
+            if text[end:end + 2] == "\r\n":
+                end += 2
+            elif text[end:end + 1] == "\n":
+                end += 1
+            return text[:start] + block + text[end:]
+    if text and not text.endswith("\n"):
+        text += "\r\n"
+    return text + block
+
+
+def step_powershell(run: Run) -> None:
+    print("== k. PowerShell launchers (claude/codex --tg --yolo)")
+    for path in profile_paths():
+        raw = path.read_bytes() if path.is_file() else b""
+        bom = raw.startswith(b"\xef\xbb\xbf")
+        current = raw[3:].decode("utf-8") if bom else raw.decode("utf-8", errors="surrogateescape")
+        new = with_profile_block(current)
+        data = (b"\xef\xbb\xbf" if bom else b"") + new.encode("utf-8", errors="surrogateescape")
+        install_bytes(run, data, path)
+
+    label = "PowerShell execution policy (CurrentUser)"
+    if HOME != Path.home():
+        run.report(label, "not touched (--home)")
+        return
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, POLICY_KEY) as k:
+            current, _ = winreg.QueryValueEx(k, "ExecutionPolicy")
+    except OSError:
+        current = None
+    if current is not None and str(current).lower() in POLICY_OK:
+        run.report(f"{label} = {current}", "already")
+    elif run.check:
+        run.not_set(label, f"is {current or 'Undefined'}: the profile and npm's codex.ps1 do not run")
+    else:
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, POLICY_KEY) as k:
+            winreg.SetValueEx(k, "ExecutionPolicy", 0, winreg.REG_SZ, "RemoteSigned")
+        run.report(f"{label} = RemoteSigned", "done")
+
+
+# ---------------------------------------------------------------- l. Codex Telegram bridge
+
+OLD_CODEX_TG = "codex-tg.cmd"  # the 2026-12-14 launcher of ~/.codex/telegram-bridge-cm, replaced by `codex --tg`
+
+
+def step_codex_telegram(run: Run) -> None:
+    print("== l. Codex Telegram bridge (codex --tg)")
+    # Packages of harness/codex-telegram (node_modules is not in git).
+    lock = TELEGRAM_DIR / "package-lock.json"
+    marker = TELEGRAM_DIR / "node_modules" / ".package-lock.json"
+    label = f"{TELEGRAM_DIR / 'node_modules'}"
+    if marker.is_file() and marker.stat().st_mtime >= lock.stat().st_mtime:
+        run.report(label, "already")
+    elif run.check:
+        run.not_set(label, "missing" if not marker.is_file() else "older than package-lock.json")
+    else:
+        npm = shutil.which("npm")
+        if not npm:
+            run.skipped(label, "npm is not on PATH")
+        else:
+            import subprocess
+            r = subprocess.run([npm, "ci", "--no-audit", "--no-fund"], cwd=TELEGRAM_DIR, capture_output=True, text=True)
+            if r.returncode == 0:
+                run.report(label, "done (npm ci)")
+            else:
+                run.skipped(label, f"npm ci failed: {(r.stderr or r.stdout).strip()[-300:]}")
+
+    # The bot and the user come from the Claude Telegram plugin (harness/codex-telegram/src/common.js).
+    tg = CLAUDE_DIR / "channels" / "telegram"
+    label = f"Claude Telegram pairing ({tg})"
+    token_ok = (tg / ".env").is_file() and "TELEGRAM_BOT_TOKEN=" in (tg / ".env").read_text(encoding="utf-8", errors="ignore")
+    try:
+        paired = bool(json.loads((tg / "access.json").read_text(encoding="utf-8")).get("allowFrom"))
+    except (OSError, ValueError):
+        paired = False
+    if token_ok and paired:
+        run.report(label, "already")
+    else:
+        run.all_set = False
+        run.report(label, "missing: set up and pair the Claude Telegram plugin (claude --tg) first; codex --tg uses its bot")
+
+    # The old launcher of the earlier bridge.
+    old = LOCAL_BIN / OLD_CODEX_TG
+    if old.is_file() and "telegram-bridge-cm" in old.read_text(encoding="utf-8", errors="ignore"):
+        if run.check:
+            run.not_set(str(old), "old launcher (use codex --tg)")
+        else:
+            run.backup(old)
+            old.unlink()
+            run.report(str(old), "removed (use codex --tg)")
+    old_dir = CODEX_DIR / "telegram-bridge-cm"
+    if old_dir.is_dir():
+        print(f"  {old_dir}: the earlier bridge, no longer used; delete it by hand when you like")
+
+
 # ---------------------------------------------------------------- main
 
 def main() -> int:
@@ -713,6 +926,8 @@ def main() -> int:
     step_codex_hooks(run)
     step_codex_config(run)
     step_codex_trust(run)
+    step_powershell(run)
+    step_codex_telegram(run)
 
     print(SNIPPING_NOTE)
     if run.failed:

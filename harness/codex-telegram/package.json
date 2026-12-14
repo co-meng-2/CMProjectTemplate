@@ -1,0 +1,17 @@
+{
+  "name": "codex-telegram-session",
+  "version": "3.0.0",
+  "description": "Telegram for an interactive Codex session, the way claude --tg works: `codex --tg` (global/powershell/launchers.ps1)",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node --check src/common.js && node --check src/relay.js && node --check src/mcp-server.js && node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.30.0",
+    "zod": "^4.1.5"
+  }
+}

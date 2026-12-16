@@ -61,8 +61,10 @@ exact thing yourself. When unsure, delegate.
   worker branched, re-run the check in the topic worktree, and a red one goes back to that worker. A result with nothing to merge (a
   review, an analysis, a report) is accepted as it is.
 - Remove a worker as soon as no follow-up is planned for it: `hc kill <name>; hc rm <name>`, `git worktree remove <path>`, then
-  `git -C <topic worktree> branch -d <topic>/<name>` (a worker that never committed too). A result you rejected:
-  `git worktree remove --force <path>` and `git branch -D <topic>/<name>`, allowed only for a worker of your own open topic (`AGENTS.md`).
+  `git -C <topic worktree> branch -d <topic>/<name>` (a worker that never committed too). A result you rejected, only for a worker of
+  your own open topic (`AGENTS.md`): first `git push -u origin <topic>/<name>` so it can be restored (not needed when it has no commits
+  beyond `orch/<topic>`: then `-d` works), then `git worktree remove --force <path>` and `git branch -D <topic>/<name>` (user
+  2026-12-16).
 - **Topic -> main.** When the topic is done: no worker worktree of it is left; merge the main branch into `orch/<topic>`, run the
   project's merge gate in the topic worktree, make the documents true; report the topic (what it brings in, the gate result) and ask the
   user once. After the yes, in the main checkout, `git merge --no-ff orch/<topic>`, then `git worktree remove` the topic worktree and

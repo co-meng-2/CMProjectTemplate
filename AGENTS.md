@@ -206,10 +206,11 @@ weekly limit after it: 1%. The Opus -> Sol row holds.
   `-D`, never the main checkout or a remote branch, never one that holds unmerged work or is not yours (name it to the user instead). Before
   you start a topic (outside herdr: create a worktree) and on "worktree 정리": list the removable ones, remove them after the user's yes
   (user 2026-12-16).
-- **Topic worktrees** (user 2026-12-16). The orchestrator removes a worker's worktree and branch without asking once it accepted the
-  result and plans no follow-up for it, a worker that never committed included. The one exception to "never `--force` or `-D`": the
-  worktree and branch of a worker of its own open topic whose result it rejected. A topic's merge into the main branch leaves none of its
-  worktrees, its own included.
+- **Topic worktrees** (user 2026-12-16). The orchestrator removes a worker's worktree and branch without asking once it accepted the result
+  and plans no follow-up for it, a worker that never committed included. The one exception to "never `--force` or `-D`": the worktree and
+  branch of a worker of its own open topic whose result it rejected, after pushing that branch (`git push -u origin <topic>/<name>`) so it
+  can be restored; a branch with no commits beyond `orch/<topic>` needs no push (user 2026-12-16). A topic's merge into the main branch
+  leaves none of its worktrees, its own included.
 - Two sessions never share a worktree. Parallel agents never use `git stash`: all worktrees share one stash (Codex gets no warning of it).
   Heavy runs (a full build, an import, a test suite) take turns on one computer: look at the running processes and the free memory first,
   and do not start beside another session's heavy run.

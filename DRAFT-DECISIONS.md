@@ -51,7 +51,8 @@ under `docs/`; ignored: `.claude/worktrees/`, `.herd/`) and the five docs checks
 ### Section 6 Model usage (2026-12-14)
 - Plans: Claude $100, Codex $200 (user 2026-12-14).
 - All art and sound (effects, shaders, textures, 3D and Blender, cosmetic modelling, sound) and generated images: Codex
-  `gpt-6.3-astra` xhigh; images with Codex `imagegen`. Recraft is no longer used.
+  `gpt-6.3-astra` xhigh; images with Codex `imagegen`. Recraft is no longer used. (2026-12-16, user: the effort now follows the job
+  kind; `AGENTS.md` "Model usage".)
 - Everything else: Claude first (Opus: design, hard, performance or important code; Sonnet: the rest; Fable only on the user's word).
 - When Claude's limit is hit: Fable -> `gpt-6.3-astra` high, Opus -> `gpt-6.2-sol` high, Sonnet -> `gpt-6.2-sol` medium, Haiku ->
   `gpt-6.1-terra` medium. Signal: a worker stops on a limit message; the orchestrator relaunches the same brief on the Codex model. If the

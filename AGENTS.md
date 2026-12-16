@@ -113,8 +113,12 @@ of one project. A line stays only if its absence once caused a real mistake (rea
 
 ## Model usage (user 2026-12-14)
 - Plans: Claude $100, Codex $200 a month, both flat: a job costs weekly limit, not money.
-- All art and sound (effects, shaders, textures, 3D and Blender, cosmetic modelling, sound) and every generated image: Codex `gpt-6.3-astra`
-  at `xhigh`; images with Codex `imagegen`. Recraft is no longer used.
+- All art and sound (effects, shaders, textures, 3D and Blender, cosmetic modelling, sound) and every generated image: Codex, images with
+  Codex `imagegen`; Recraft is no longer used. The effort follows the job (user 2026-12-16): a new model, a shape rework that must follow a
+  concept and new looks: `gpt-6.3-astra` at `xhigh`; animation, and a small fix whose result is already decided (remove or cover a
+  part, re-export, re-import, recapture): `gpt-6.3-astra` at `high`; a step that needs no eye at all (a comparison sheet, a resize, a
+  file move): `gpt-6.2-sol` at `medium`. Why: a socket and gear removal ran at `xhigh` across nine models (2026-12-16); animation moved
+  to `high` by the user's word the same day.
 - Everything else goes to Claude first: Opus (`claude-opus-5-5`) for design and for hard, performance-sensitive or important code; Sonnet
   (`claude-sonnet-5-5`) for the rest; Fable only on the user's word (below).
 - When Claude's limit is hit, the same job goes to Codex by the table below. The signal is a worker that stops on a limit message: the

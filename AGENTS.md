@@ -159,23 +159,29 @@ both found the brief's wrong claim, both passed build, `FILTER=Net/` and `TIER=f
 weekly limit after it: 1%. The Opus -> Sol row holds.
 
 ## Orchestrator sessions (herdr; user 2026-12-04)
-- The session started first in a herdr terminal (Claude or Codex, no hc parent) is the orchestrator: it briefs, verifies, reports and merges
-  (after the user's yes); it does not do the work. Every implementation, analysis, review, art or Fable job runs in its own hc terminal (one
-  pane each, so the user can watch it), never in an in-process subagent. It does a small job itself only after it asks the user once and
-  gets a yes. A session started by an hc parent is a worker: it does only its brief, in its worktree, never merges or pushes, and reports to
-  its parent.
+- The session started first in a herdr terminal (Claude or Codex, no hc parent) is the orchestrator: it briefs, verifies, reports and
+  merges (a worker's result into its topic branch on its own, the topic branch into the main branch after the user's yes; user 2026-12-16);
+  it does not do the work. Every implementation, analysis, review, art or Fable job runs in its own hc terminal (one pane each, so the user
+  can watch it), never in an in-process subagent. It does a small job itself only after it asks the user once and gets a yes. A session
+  started by an hc parent is a worker: it does only its brief and the follow-ups its parent sends, in its worktree, never merges (but its
+  topic branch into its own when the parent says so) or pushes, and reports to its parent.
 - The detail is the role text (`C:\CM\Projects\harness\plugin\herdr\`: `orchestrator.md`, `worker.md`), the same on every computer and in
   every project.
 - A brief is a file (`<main checkout>/.herd/<name>.brief.md`): the worker role text, the goal, the worker's model and effort, the files it
   may touch, the done criterion, the check command, the report path, and every line this file requires in a brief (a draft: "no tests until
   the user confirms; build must compile; report with the run command"; away mode: no command that raises a permission prompt; a run that
-  measures: the conditions of "Measurements"). One worker = one branch = one worktree.
+  measures: the conditions of "Measurements").
+- One topic = one orchestrator branch `orch/<topic>` and its worktree; every worker branch and worktree of the topic starts from it, one
+  per worker; a follow-up goes to a live worker (`hc send`) unless the user asks for parallel work (user 2026-12-16; detail:
+  `orchestrator.md`).
 - Verify from the report file and the worktree's diff, and re-run the check yourself; never accept a worker's own verdict unread.
 
 ## Branches and merging (user 2026-12-14)
 - Finished work goes into the project's main branch only after asking the user and getting a yes: report the branch, its test result and
   what it brings in, then ask. A merge permission the user gives in a conversation ("완료된건 바로바로 머지해도 돼") holds until that conversation ends:
-  merge only what passed the merge gate on the merged result, and never push.
+  merge only what passed the merge gate on the merged result, and never push. In a herdr session the question is asked once per topic,
+  for its topic branch; a worker's branch goes into the topic branch by the orchestrator alone, after it re-ran the check (user
+  2026-12-16; `orchestrator.md`).
 - Never ask the user whether to push: the user pushes the main branch themselves (user 2026-11-21); report the commit hashes once. A work
   branch is pushed without asking where a rule says so (an unfinished branch with its handoff); away mode pushes as
   `C:\CM\Projects\docs\away-mode.md` says.
@@ -198,7 +204,13 @@ weekly limit after it: 1%. The Opus -> Sol row holds.
 - **Worktrees.** A worktree whose work is merged is removed in the same turn as the merge, with the project's cleanup tool when it has one,
   else `git worktree remove` and `git branch -d`; a branch merged into the local main branch is removable without a push. Never `--force` or
   `-D`, never the main checkout or a remote branch, never one that holds unmerged work or is not yours (name it to the user instead). Before
-  you create a worktree and on "worktree 정리": list the removable ones, remove them after the user's yes.
+  you start a topic (outside herdr: create a worktree) and on "worktree 정리": list the removable ones, remove them after the user's yes
+  (user 2026-12-16).
+- **Topic worktrees** (user 2026-12-16). The orchestrator removes a worker's worktree and branch without asking once it accepted the result
+  and plans no follow-up for it, a worker that never committed included. The one exception to "never `--force` or `-D`": the worktree and
+  branch of a worker of its own open topic whose result it rejected, after pushing that branch (`git push -u origin <topic>/<name>`) so it
+  can be restored; a branch with no commits beyond `orch/<topic>` needs no push (user 2026-12-16). A topic's merge into the main branch
+  leaves none of its worktrees, its own included.
 - Two sessions never share a worktree. Parallel agents never use `git stash`: all worktrees share one stash (Codex gets no warning of it).
   Heavy runs (a full build, an import, a test suite) take turns on one computer: look at the running processes and the free memory first,
   and do not start beside another session's heavy run.

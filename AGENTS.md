@@ -68,6 +68,7 @@ of one project. A line stays only if its absence once caused a real mistake (rea
 | "머지해" | the yes to merge the branch just reported |
 | "worktree 정리" | list the removable worktrees, remove them after the yes ("Branches and merging") |
 | "백로그에 적어둬" | one line in the project's backlog: the idea and the trigger that would start it |
+| "레퍼런스 점검" | list the skill reference pictures whose recorded source no longer matches the current piece ("Skill development") |
 
 ## Reporting finished work
 - Every finished unit the user waits for (a worker's report, a suite, a merge, a capture) gets a written result in the same turn you learn
@@ -304,9 +305,11 @@ weekly limit after it: 1%. The Opus -> Sol row holds.
   never a loose pile. `references/` is split by the phase that reads it (one subfolder per phase of the skill's flow, e.g. concept, seat,
   model, motion), one sheet per phase and condition; the index says which phase reads which sheet, and a picture two phases need lives in
   one of them and is linked from the other, never copied. Only approved or current pieces go in; an unapproved member is labelled as a
-  candidate. A member's own reference belongs to that member's folder ("A family of members"). An agent that uses such a skill
-  says so in its first reply or report: the skill's name and that it opened its `references/` (which pictures). Why: an art skill was
-  made without its references and the user had to direct it by hand (2026-12-17).
+  candidate. The index records each picture's source (member, model hash, clip and time) and the command that captures that one picture
+  again under the sheet's conditions. A member's own reference belongs to that member's folder ("A family of members"). An agent that
+  uses such a skill says so in its first reply or report: the skill's name and that it opened its `references/` (which pictures). Why: an
+  art skill was made without its references and the user had to direct it by hand (2026-12-17). Keeping references current: "Skill
+  development".
 - A shape or look asked for in words: look at the user's newest captures (the root of `D:\CM\Captures\`; they often draw it there), then
   confirm the shape with a quick sketch or a named reference before you build; a mass assembled from parts needs a composition picture the
   user approved, and parts are placed by it, never by a rule or a random fill (user 2026-11-24, 2026-12-10).
@@ -328,6 +331,25 @@ weekly limit after it: 1%. The Opus -> Sol row holds.
   word. A blind critic checks craft, not whether the user reads the story: show a storyboard first (user 2026-12-05).
 - A detail that failed once against a reference: measure it in the reference and give the builder the table and a way to print the same
   table for its result, instead of rules read by eye (rules read by eye failed against a reference, 2026-12-12).
+
+## Skill development (user 2026-12-17)
+A project skill gets better each time it is used and never grows past its budget. The writer of a skill change is never the agent
+using it at that moment.
+- **Note, do not edit.** An agent that used a skill ends its report with a "Skill notes" section, only for: a correction the user made, a
+  step the skill had wrong or missing that cost it time, a mistake made twice. Not for what went well, and not for a fact of one member
+  (that goes to the member's folder). The orchestrator appends the notes to the skill's `INBOX.md`; the skill itself stays unchanged.
+- **Fold at the topic merge.** Before it asks to merge a topic into the main branch, the orchestrator folds the inboxes of the skills the
+  topic used: a note enters the skill only if it is a user's correction or came up twice. It rewrites or replaces an existing line before
+  it adds one; a fact of one member or one case goes to that member or to the skill's references, never into `SKILL.md`. `SKILL.md`
+  stays at or under 60 lines: over it, merge or move lines out first. A folded note leaves the inbox. The merge report shows the skill
+  changes, and the user's yes to the topic merge covers them.
+- **Prune.** At each fold, mark the lines the topic's jobs never needed; a line marked at two folds in a row is removed.
+- **References** are pictures, not notes: they go stale when the piece they show changes. The user checks them by hand from time to
+  time ("레퍼런스 점검": list the pictures whose recorded source no longer matches the current piece, with the command to recapture
+  each). A stale picture is recaptured alone under its sheet's conditions and the sheet reassembled under the same file name (git keeps
+  the old one); a new sheet or a changed condition only on the user's word, and then every picture of that sheet is recaptured.
+- Why: skills were fixed only when the user directed it by hand, and a skill that takes every note grows until nobody reads it
+  (2026-12-17).
 
 ## Godot projects (only when the project is one)
 - After adding or merging changed assets, run a headless `--import` in that checkout before you launch: a plain launch keeps the old import

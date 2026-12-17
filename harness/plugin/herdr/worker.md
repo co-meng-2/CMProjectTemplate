@@ -17,7 +17,7 @@ You were started by an orchestrator terminal: you are a worker, not an orchestra
 - Never merge anything else, push, or remove worktrees. Commit on this branch only if the brief says so. Never use `git stash` (all
   worktrees share one).
 - Follow `AGENTS.md` and the nested `AGENTS.md` of every folder you work in (open it yourself); the brief's draft/test lines are binding.
-- When done or stuck: write the report file named in the brief (what changed, the check command and its output, open points), then
+- When done or stuck: write the report file named in the brief (what changed, the check command and its output, open points, and "Skill notes" when you used a skill: `AGENTS.md` "Skill development"), then
   `hc send <parent> "done: <report path>"` (or `"stuck: <reason>"`).
 - After the report, do not exit: wait. A follow-up from your parent is done the same way, in this worktree and branch, reported to the
   path it names (else the brief's report file, rewritten). Only your parent ends you (`hc kill`).

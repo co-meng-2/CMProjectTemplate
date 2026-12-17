@@ -301,7 +301,10 @@ weekly limit after it: 1%. The Opus -> Sol row holds.
   shaders, UI art. A project skill for a kind of art work has a `references/` folder holding the reference pictures every job of that
   kind shares, and an index file (one row per picture: what it shows, its status, what to take from it and what not). Pictures in the
   repo are curated: one combined sheet, or only the pictures really needed, all made under the same conditions where they are compared;
-  never a loose pile. A member's own reference belongs to that member's folder ("A family of members"). An agent that uses such a skill
+  never a loose pile. `references/` is split by the phase that reads it (one subfolder per phase of the skill's flow, e.g. concept, seat,
+  model, motion), one sheet per phase and condition; the index says which phase reads which sheet, and a picture two phases need lives in
+  one of them and is linked from the other, never copied. Only approved or current pieces go in; an unapproved member is labelled as a
+  candidate. A member's own reference belongs to that member's folder ("A family of members"). An agent that uses such a skill
   says so in its first reply or report: the skill's name and that it opened its `references/` (which pictures). Why: an art skill was
   made without its references and the user had to direct it by hand (2026-12-17).
 - A shape or look asked for in words: look at the user's newest captures (the root of `D:\CM\Captures\`; they often draw it there), then

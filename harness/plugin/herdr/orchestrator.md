@@ -66,7 +66,7 @@ exact thing yourself. When unsure, delegate.
   beyond `orch/<topic>`: then `-d` works), then `git worktree remove --force <path>` and `git branch -D <topic>/<name>` (user
   2026-12-16).
 - **Topic -> main.** When the topic is done: no worker worktree of it is left; merge the main branch into `orch/<topic>`, run the
-  project's merge gate in the topic worktree, make the documents true; report the topic (what it brings in, the gate result) and ask the
+  project's merge gate in the topic worktree, make the documents true, fold the inboxes of the skills the topic used (`AGENTS.md` "Skill development"); report the topic (what it brings in, the gate result) and ask the
   user once. After the yes, in the main checkout, `git merge --no-ff orch/<topic>`, then `git worktree remove` the topic worktree and
   `git branch -d orch/<topic>`: a finished topic leaves no worktree. A topic stopped unfinished: the handoff rule of `AGENTS.md`
   "Branches and merging", on `orch/<topic>`.

@@ -112,4 +112,4 @@ A new hook script imports `projectsSession()` from `scripts/guard.mjs` as its fi
 
 ## Fixed paths (same on every computer)
 The list and every computer's values: `ComputerEnvironments.md` "Fixed paths". In short: projects `C:\CM\Projects\<project>` (worktrees
-`C:\CM\Projects\.worktrees\<project>\<name>`, never inside a checkout: `AGENTS.md` "Branches and merging"), tools `C:\CM\Tools\`, Claude's outputs `D:\CM\<project>\<set_name>\` (`CM_OUTPUTS` = `D:\CM`), the user's screenshots `D:\CM\Captures\` only (`CM_CAPTURES`).
+`C:\CM\Projects\.worktrees\<project>\<name>`, never inside a checkout: `AGENTS.md` "Branches and merging"), tools `C:\CM\Tools\`, Claude's outputs `D:\CM\<project>\<topic>\<set>\` (`AGENTS.md` \"Outputs\") (`CM_OUTPUTS` = `D:\CM`), the user's screenshots `D:\CM\Captures\` only (`CM_CAPTURES`).

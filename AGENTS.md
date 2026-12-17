@@ -87,11 +87,16 @@ of one project. A line stays only if its absence once caused a real mistake (rea
 - The state of a piece of work lives in one place (its list row or status file); a design document points to it, and the merge flips it.
 - A dated spec or note starts with two lines under its title: `Status: design|building|built|dropped|history` and
   `Now described in: <paths>`. A finished one moves to the archive in the merge that finishes it.
-- **A family of members** (user 2026-12-17). A subject with several members of one kind (a game's machines, its themes) gets one shared
-  document and one document per member. The shared document holds only the rules every member follows and a routing table, one row per
-  member, that links to that member's document. Anything true of only one member (its mechanism, its approved figures, an example taken
-  from it) lives in that member's document; the shared document only links to it. Why: the machine guide put the Jester's own actions in
-  its common event table, and only two of eight machines had a record (2026-12-17).
+- **`docs/` is the charter** (user 2026-12-17): the rules, intents and specs of the whole project. A subject's own material lives with the
+  subject, not in `docs/`.
+- **A family of members** (user 2026-12-17). A subject with several members of one kind (a game's machines) gets its own folder at the
+  project root, subject first, never under a folder of one kind (`machines/`, not `art/machines/`): `<family>/README.md` holds only the
+  rules every member follows and a routing table, one row per member; each member is one folder `<family>/<id>/` holding everything of
+  that member (`README.md` with its record and decisions, its models, textures, animations and sources). Anything true of only one member
+  (its mechanism, its approved figures, an example taken from it) lives in that member's folder; the shared README only links to it.
+  Shared runtime code stays where the project keeps code; a subject with one member stays where its kind lives. Why: one machine was
+  spread over four places (model, record, Blender source, briefs) and the machine guide put the Jester's own actions in its common event
+  table (2026-12-17).
 - Read the row of the project's documentation router before you start a task. A kind of work with no row: add the row in the same commit.
 - What stays open after a branch: a defect that is wrong in the code or data today is a line of the backlog's "Known defects"; an idea or a
   deferred decision is a backlog line with its trigger; unfinished work of a branch is that branch's handoff file. Never one shared handoff

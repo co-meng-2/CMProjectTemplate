@@ -298,6 +298,11 @@ weekly limit after it: 1%. The Opus -> Sol row holds.
 ## Visual work (looks, art, effects, layouts; binding for Codex art workers too)
 - Start from pictures: collect reference images first (the user's own first), say what is taken from each (shape, composition) and what is
   not (rendering style), and hand them to the builder and the critic as files (user 2026-12-09).
+- **A model file holds no texture** (user 2026-12-17). A shipped model (`.glb`, `.fbx`) holds shape, UVs, rig, clips and material
+  slot names only: no embedded image and no image path. Which textures a slot uses lives in the engine's own small text files (Godot: a
+  material `.tres` per slot, bound in the model's `.import`); a texture moved, renamed, shared or deduplicated changes only those files.
+  The model file changes only when its shape, rig or clips change. Why: image paths written inside the GLBs made every texture move
+  rewrite six models, 262 MB of LFS in one push (2026-12-17).
 - **Art skills carry their references** (user 2026-12-17). Art is modeling, rigging and animation, images and concepts, effects and
   shaders, UI art. A project skill for a kind of art work has a `references/` folder holding the reference pictures every job of that
   kind shares, and an index file (one row per picture: what it shows, its status, what to take from it and what not). Pictures in the

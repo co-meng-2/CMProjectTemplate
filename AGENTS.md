@@ -298,6 +298,12 @@ weekly limit after it: 1%. The Opus -> Sol row holds.
 ## Visual work (looks, art, effects, layouts; binding for Codex art workers too)
 - Start from pictures: collect reference images first (the user's own first), say what is taken from each (shape, composition) and what is
   not (rendering style), and hand them to the builder and the critic as files (user 2026-12-09).
+- **The project holds the editable source** (user 2026-12-17). Every shipped model, rig or animation has its editable source in the
+  project beside it (a member's `source/`, `.blend` through LFS), committed in the same commit as the export it produced, with external
+  files packed or in the repo so it opens on any computer. Output folders hold only snapshots and captures; a source that lives only
+  there is lost when the topic's outputs are deleted. A record names its source and what it reproduces. Why: five machines' only
+  `.blend` files sat in 100 GB of output sets due for deletion, and a GLB re-imported into Blender is triangulated, with modifiers
+  applied and rig controls gone (2026-12-17).
 - **A model file holds no texture** (user 2026-12-17). A shipped model (`.glb`, `.fbx`) holds shape, UVs, rig, clips and material
   slot names only: no embedded image and no image path. Which textures a slot uses lives in the engine's own small text files (Godot: a
   material `.tres` per slot, bound in the model's `.import`); a texture moved, renamed, shared or deduplicated changes only those files.

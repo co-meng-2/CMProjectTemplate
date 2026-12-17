@@ -97,6 +97,10 @@ of one project. A line stays only if its absence once caused a real mistake (rea
   Shared runtime code stays where the project keeps code; a subject with one member stays where its kind lives. Why: one machine was
   spread over four places (model, record, Blender source, briefs) and the machine guide put the Jester's own actions in its common event
   table (2026-12-17).
+- **A member's README is its current state** (user 2026-12-17): what is approved, what is missing, its own answers and decisions. How it
+  was made (history, old measurements, the concepts, captures and videos used while making it) is not in it: once the member is approved,
+  the approved piece is the reference for any rework and those inputs leave the README (history worth a record goes to the archive). Only
+  an unapproved member links its live inputs.
 - Read the row of the project's documentation router before you start a task. A kind of work with no row: add the row in the same commit.
 - What stays open after a branch: a defect that is wrong in the code or data today is a line of the backlog's "Known defects"; an idea or a
   deferred decision is a backlog line with its trigger; unfinished work of a branch is that branch's handoff file. Never one shared handoff
@@ -112,7 +116,7 @@ of one project. A line stays only if its absence once caused a real mistake (rea
   the computer table, `C:\CM\Projects\ComputerEnvironments.md` (one row per thing, one column per computer); a project's own rows live in
   the project's table.
 - Fixed paths, the same everywhere, come first: projects `C:\CM\Projects\<project>` (worktrees
-  `C:\CM\Projects\.worktrees\<project>\<name>`), tools `C:\CM\Tools\`, your outputs `D:\CM\<project>\<set>\` (`CM_OUTPUTS`), the
+  `C:\CM\Projects\.worktrees\<project>\<name>`), tools `C:\CM\Tools\`, your outputs `D:\CM\<project>\<topic>\<set>\` (`CM_OUTPUTS`; "Outputs"), the
   user's captures `D:\CM\Captures\` (`CM_CAPTURES`).
 - Before you use a path or tool that differs between computers, run `hostname` and take that host's column. A `?` cell or an unknown host:
   ask the user, then write the answer there in the same session, with the date. Never guess a path; never write a secret, a token or a share
@@ -271,8 +275,15 @@ weekly limit after it: 1%. The Opus -> Sol row holds.
 - Never write `rm ... $VAR/...` with an unquoted variable: write `rm -f "${VAR:?}"/*.png` or `rm -rf "${OUT:?}"` (quoted; `:?` stops the
   command when the variable is empty or unset, so it never deletes the wrong folder). (The unquoted form raised a permission prompt every
   time; user 2026-12-14.)
-- Captures, renders and other output that is not the piece itself go under `D:\CM\<project>\<set>\` ("Which computer"), made with
-  `mkdir -p`, never into the repo's tracked files (user 2026-12-14).
+- **Outputs** (user 2026-12-14, lifecycle 2026-12-17). Captures, renders and other output that is not the piece itself go under
+  `D:\CM\<project>\<topic>\<set>\`, made with `mkdir -p`, never into the repo's tracked files. `<project>` is the repo folder's name
+  (never a game title or a worktree prefix); `<topic>` is the orchestrator's topic branch without `orch/` (outside herdr: the work
+  branch, `/` as `-`); `<set>` starts with the date (`<yyyy-mm-dd>-<what>`). The topic folder lives as long as the topic: when the
+  topic is merged into the main branch (or dropped), the orchestrator (1) commits into the project what the project really uses, (2) moves
+  to `D:\CM\Archive\<project>\<topic>\` only what an unfinished piece still needs (an unapproved member's live input) with one
+  `README.txt` line per set (why, which commit), fixing the links to it, and (3) deletes the topic folder without asking. A topic stopped
+  with a handoff keeps its folder. What a command can make again is never archived: the command is written down. Why: 113 output sets,
+  139 GB, piled up under three names for one game with no owner (2026-12-17).
 - Material from the web (user 2026-12-14): what is committed or shipped (a texture, sound or code copied in) only under CC0 or MIT, with its
   source in the report; material only looked at or learned from (references, examples, sounds for analysis) has no limit and is never
   committed.
@@ -286,6 +297,13 @@ weekly limit after it: 1%. The Opus -> Sol row holds.
 ## Visual work (looks, art, effects, layouts; binding for Codex art workers too)
 - Start from pictures: collect reference images first (the user's own first), say what is taken from each (shape, composition) and what is
   not (rendering style), and hand them to the builder and the critic as files (user 2026-12-09).
+- **Art skills carry their references** (user 2026-12-17). Art is modeling, rigging and animation, images and concepts, effects and
+  shaders, UI art. A project skill for a kind of art work has a `references/` folder holding the reference pictures every job of that
+  kind shares, and an index file (one row per picture: what it shows, its status, what to take from it and what not). Pictures in the
+  repo are curated: one combined sheet, or only the pictures really needed, all made under the same conditions where they are compared;
+  never a loose pile. A member's own reference belongs to that member's folder ("A family of members"). An agent that uses such a skill
+  says so in its first reply or report: the skill's name and that it opened its `references/` (which pictures). Why: an art skill was
+  made without its references and the user had to direct it by hand (2026-12-17).
 - A shape or look asked for in words: look at the user's newest captures (the root of `D:\CM\Captures\`; they often draw it there), then
   confirm the shape with a quick sketch or a named reference before you build; a mass assembled from parts needs a composition picture the
   user approved, and parts are placed by it, never by a rule or a random fill (user 2026-11-24, 2026-12-10).

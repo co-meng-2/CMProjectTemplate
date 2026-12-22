@@ -1,5 +1,5 @@
 {
-  "description": "Projects harness: herdr role text and remote check at session start (silent outside C:\\CM\\Projects).",
+  "description": "Projects harness: herdr role text and remote check at session start, a block of the calls AGENTS.md forbids without exception (silent outside C:\\CM\\Projects).",
   "hooks": {
     "SessionStart": [
       {
@@ -18,6 +18,18 @@
             "type": "command",
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/check_remote.mjs\"",
             "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|EnterWorktree|Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/block.mjs\"",
+            "timeout": 10
           }
         ]
       }

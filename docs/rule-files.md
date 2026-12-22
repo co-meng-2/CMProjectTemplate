@@ -25,6 +25,7 @@ computer. The load order and the rules every session needs stay in `C:\CM\Projec
 - `harness/plugin/herdr/orchestrator.md` and `worker.md` stay under about 2,500 tokens: Codex moves a hook output above that to a file and
   shows only a preview (`docs/notes/2026-12-14-codex-hooks.md`). An orchestrator rule that does not fit goes to a document the role text
   names at the step that needs it.
+- A prohibition with no exception also goes into `harness/plugin/scripts/block.mjs`, with a row in `block.test.mjs` (2026-12-22).
 
 ## What a project's own `AGENTS.md` names (user 2026-12-14; the default in brackets)
 - What the project is and its stack, in one paragraph; the folders that are never edited (vendored or copied code: updated only by copying

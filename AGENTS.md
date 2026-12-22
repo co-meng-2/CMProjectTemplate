@@ -14,6 +14,9 @@ document keeps the name other files cite (2026-12-22).
   updates it in the same commit.
 - Your role in a herdr terminal: no hc parent, read `C:\CM\Projects\harness\plugin\herdr\orchestrator.md`; an hc parent, read `worker.md`
   beside it. The SessionStart hook prints it, but Codex skips an untrusted hook without a word (tested 2026-12-14).
+- `harness/plugin/scripts/block.mjs` denies the calls forbidden without exception (`git stash`, `codex exec`, `hc server
+  start|stop|restart`, built-in worktrees, `hc run` of an agent without a model, unguarded `rm`); a denial is a rule: change the call, do
+  not work around it (2026-12-22).
 - Editing a rule file, the import and trust dialogs, how Codex finds this file, what a project's own `AGENTS.md` names, a new computer:
   `C:\CM\Projects\docs\rule-files.md`.
 
@@ -158,7 +161,7 @@ document keeps the name other files cite (2026-12-22).
 ## Shell scripts and outside material
 - Never write `rm ... $VAR/...` with an unquoted variable: write `rm -f "${VAR:?}"/*.png` or `rm -rf "${OUT:?}"` (quoted; `:?` stops the
   command when the variable is empty or unset, so it never deletes the wrong folder). (The unquoted form raised a permission prompt every
-  time; user 2026-12-14.)
+  time; user 2026-12-14.) A quoted variable without `:?` used as a folder (`"$S"/x`, `"$S/x"`) is blocked too (2026-12-22).
 - **Outputs** (user 2026-12-14, lifecycle 2026-12-17). Captures, renders and other output that is not the piece itself go under
   `D:\CM\<project>\<topic>\<set>\`, made with `mkdir -p`, never into the repo's tracked files. `<project>` is the repo folder's name
   (never a game title or a worktree prefix); `<topic>` is the orchestrator's topic branch without `orch/` (outside herdr: the work

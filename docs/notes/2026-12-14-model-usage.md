@@ -1,7 +1,7 @@
 Language: Korean
 # 모델별 사용량·지능·장단점과 일의 종류별 분류 (2026-12-14, Fable 5.2 조사)
 Status: built
-Now described in: `AGENTS.md` "Model usage"
+Now described in: `docs/model-usage.md`
 
 읽는 법: 숫자 뒤의 `[n]`은 맨 아래 "출처" 번호다. `[측정]`은 이 컴퓨터의 로그를 내가 직접 센 값, `[판단]`은 근거 숫자가 없는 내 판단이다.
 

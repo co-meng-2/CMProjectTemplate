@@ -11,7 +11,7 @@ user's own words.
   part, re-export, re-import, recapture): `gpt-6.3-astra` at `high`; a step that needs no eye at all (a comparison sheet, a resize, a
   file move): `gpt-6.2-sol` at `medium`. Why: a socket and gear removal ran at `xhigh` across nine models (2026-12-16); animation moved
   to `high` by the user's word the same day.
-- Everything else goes to Claude first: Opus (`claude-opus-5-5`) for design and for hard, performance-sensitive or important code; Sonnet
+- Everything else goes to Claude first: Opus (`claude-opus-5-6`, user 2026-12-22) for design and for hard, performance-sensitive or important code; Sonnet
   (`claude-sonnet-5-5`) for the rest; Fable only on the user's word (below).
 - When Claude's limit is hit, the same job goes to Codex by the table below. The signal is a worker that stops on a limit message: the
   orchestrator relaunches the same brief on the Codex model. When the Claude orchestrator itself hits the limit, the user starts Codex.

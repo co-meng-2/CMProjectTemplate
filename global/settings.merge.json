@@ -1,5 +1,5 @@
 {
-  "_comment": "The keys of ~/.claude/settings.json this repo owns. tools/setup.py sets each 'set' path and deletes each 'delete' path; every other key is kept. {NOTIFY_PS1} = the installed ~/.claude/notify.ps1 (forward slashes).",
+  "_comment": "The keys of ~/.claude/settings.json this repo owns. tools/setup.py sets each 'set' path, adds each 'add' value to the list at its path when missing (the user's own entries stay), and deletes each 'delete' path; every other key is kept. {NOTIFY_PS1} = the installed ~/.claude/notify.ps1 (forward slashes).",
   "set": [
     {
       "path": ["hooks", "Stop"],
@@ -16,14 +16,20 @@
         }
       ]
     },
-    {
-      "path": ["enabledPlugins", "telegram@claude-plugins-official"],
-      "value": false
-    },
-    {
-      "path": ["enabledPlugins", "superpowers@claude-plugins-official"],
-      "value": false
-    }
+    {"path": ["enabledPlugins", "telegram@claude-plugins-official"], "value": false},
+    {"path": ["enabledPlugins", "superpowers@claude-plugins-official"], "value": false},
+    {"path": ["enabledPlugins", "agent-orchestration@claude-code-workflows"], "value": false},
+    {"path": ["enabledPlugins", "agent-teams@claude-code-workflows"], "value": false},
+    {"path": ["enabledPlugins", "backend-development@claude-code-workflows"], "value": false},
+    {"path": ["enabledPlugins", "code-refactoring@claude-code-workflows"], "value": false},
+    {"path": ["enabledPlugins", "comprehensive-review@claude-code-workflows"], "value": false},
+    {"path": ["enabledPlugins", "debugging-toolkit@claude-code-workflows"], "value": false},
+    {"path": ["enabledPlugins", "creative-writing-skills@creative-writing-skills"], "value": false},
+    {"path": ["enabledPlugins", "context7@claude-plugins-official"], "value": false},
+    {"path": ["enabledPlugins", "code-review@claude-plugins-official"], "value": false}
+  ],
+  "add": [
+    {"path": ["permissions", "deny"], "values": ["mcp__recraft"]}
   ],
   "delete": [
     ["extraKnownMarketplaces", "omc"]

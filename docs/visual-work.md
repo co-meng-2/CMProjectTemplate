@@ -19,6 +19,10 @@ Read before any visual job: a look, art, an effect, a layout, a model, rig or an
   and one animation, no mesh), with its editable source apart from the model's; the engine attaches the clips when it loads the model, and a
   check fails when a clip names a node the model lacks. A model that still holds its clips is converted when it is next worked on. Why: 0.46 MB
   of clips sat in an 11.7 MB model, so a new look had to carry 23 clips over and one changed clip stored the whole model again.
+- **Only an accepted version is committed** (user 2026-12-23). While a model, rig or clip goes through rounds, its `.blend`, exports and maps
+  stay in the output folder (`D:\CM\<project>\<topic>\<set>\`); the version the user accepts is committed once, source and export in one
+  commit. A round that must be reachable later is kept as a file there, not as a commit. Why: LFS stores every version whole; 35 versions of
+  one 230 MB study `.blend` made two look branches 11 GB.
 - **Art skills carry their references** (user 2026-12-17). Art is modeling, rigging and animation, images and concepts, effects and shaders,
   UI art. A project skill for a kind of art work has a `references/` folder holding the reference pictures every job of that kind shares,
   and an index file (one row per picture: what it shows, its status, what to take from it and what not). Pictures in the repo are curated:

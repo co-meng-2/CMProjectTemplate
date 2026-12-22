@@ -12,8 +12,8 @@ defect that is wrong in the code or data today goes under "Known defects".
   median peak context 236k tokens).
 - Install the context diet on each computer: `python tools/setup.py` from `C:\CM\Projects`, then run `codex` once outside herdr and choose
   "Trust all and continue"; `--check` must no longer list `pre_tool_use:0:0` (the key name is inferred: if it stays, read the real key in
-  `~/.codex/config.toml` and fix `snake()` in `tools/setup.py`), and a herdr Codex session must still print its role text. Not run on `JM`
-  (2026-12-22). Trigger: the user's word.
+  `~/.codex/config.toml` and fix `snake()` in `tools/setup.py`), and a herdr Codex session must still print its role text. On `JM` the
+  setup ran 2026-12-22; its Codex trust is still owed. Trigger: the user's next session on each computer.
 - `orchestrator.md` is just under the size where Codex shows only a preview of hook output. Trigger: the next addition to it (put it in a
   document it names).
 

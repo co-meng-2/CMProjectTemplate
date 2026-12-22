@@ -1,8 +1,10 @@
 # Away mode
 
-The procedure behind the trigger "자리 비울거야" (or similar) in `C:\CM\Projects\AGENTS.md` ("Branches and merging"). The never-list stays
-there and binds here too.
+The procedure behind the trigger "자리 비울거야" (or similar) in `C:\CM\Projects\AGENTS.md` (the trigger table and "Branches and
+merging"). Every brief in away mode carries the never-list and the permission-prompt rule below.
 
+- Still never (user 2026-12-14): force-push, rewrite published history, delete what is not yours or holds unmerged or unpushed work, drop
+  the user's uncommitted changes, or issue a command that raises a permission prompt (it stalls the run until the user is back; below).
 - When the user says they are away in the current conversation, finish the whole task without asking anything, including the merge into
   the main branch and the push, once the merge gate is green on the merged result (a moved main branch is merged into the work branch
   first, then retested).

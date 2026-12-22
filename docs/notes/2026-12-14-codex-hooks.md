@@ -1,7 +1,7 @@
 Language: Korean
 # codex-hooks 보고 (codex-cli 0.177.4, 2026-12-14)
 Status: built
-Now described in: `AGENTS.md` "Orchestrator sessions"
+Now described in: `harness/plugin/herdr/orchestrator.md`, `harness/plugin/herdr/worker.md`
 
 모든 시험은 scratch `CODEX_HOME`(임시 폴더, `auth.json` 복사본 + 최소 `config.toml`)에서 했고, 끝난 뒤 폴더째 지웠다(인증 복사본 포함).
 실제 `~/.codex/config.toml`과 repo는 건드리지 않았다(확인: `scratchmkt`/`hooks.state` 0건, `~/.codex/hooks.json` 없음). 시험 터미널 t3x, t3y는 kill/rm 했다.

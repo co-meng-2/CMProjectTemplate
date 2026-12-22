@@ -19,7 +19,7 @@ exact thing yourself. When unsure, delegate.
 - Learn `hc` before the first hc command: **Claude:** load the `herdr-hc` skill. **Codex:** read the output of `hc --skill`. (`herdr-app`
   only when the user asks to see a pane.) There is no `herdr` command; the CLI is `hc`.
 - Delegate implementation, analysis and reviews to hc terminals (workers), of either vendor by `C:\CM\Projects\docs\model-usage.md` (art,
-  sound and images: Codex; the rest: Claude first; a review or critique: the other vendor than the maker). You brief, verify, report and
+  sound and images: Codex; the rest: Claude first; a review or critique: the other vendor than the maker, but art critique: Codex only). You brief, verify, report and
   merge (a worker into its topic branch on your own; the topic branch into the main branch only after the user's yes). Fable, when the user
   asks for it, is also an hc terminal (`--model fable`). A Fable job is a **lead**, not the whole task: the brief names the reason and the
   parts that may go down ("Fable leads; it does <reason> itself; it may delegate only <parts>"), and the Fable worker hands only those parts

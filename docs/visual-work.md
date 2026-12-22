@@ -35,11 +35,14 @@ Read before any visual job: a look, art, an effect, a layout, a model, rig or an
   (textures, noise, decals, masks) may be made at any time (user 2026-12-14).
 - Concept prompts carry the look and one idea per image, no rules or measurements; variety comes from a batch of 16-24 that the user culls
   by eye. Rules enter only after a pick (user 2026-12-11).
-- Look at the result yourself, in the real program from the real camera, before you report it. Judge the whole look first, side by side with
-  today's version ("would the user say this looks better overall?"); listed defects and metrics come second (user 2026-12-01).
+- The builder looks at the result itself, in the real program from the real camera, before it reports it. Judge the whole look first, side
+  by side with today's version and the reference, at the close-ups as well as the wide view ("would the user say this looks like the
+  reference?"); listed defects and metrics come second: matching averages is no evidence of a matching look (user 2026-12-01,
+  2026-12-21). A Claude orchestrator shows the pictures and the Codex critic's verdict, never its own look verdict
+  (`C:\CM\Projects\docs\model-usage.md`).
 - "No worse than before" is not enough: judge the result absolutely, in every real use it has. A known defect that stays is reported to the
   user as a decision, never buried under "remaining limits" (user 2026-12-01).
-- A review loop is builder, captures, critic; the critic is the other vendor than the builder (`C:\CM\Projects\docs\model-usage.md`). The
+- A review loop is builder, captures, critic; the critic is a Codex `gpt-6.3-astra` `high` worker (`C:\CM\Projects\docs\model-usage.md`). The
   critic judges only the captures, the reference and the brief's checklist; it never edits and never trusts the builder's own verdict. Send
   the user each round's pictures before the critic runs, then continue: continuing is the default, and a comment that arrives later goes
   into the next round (user 2026-12-11).

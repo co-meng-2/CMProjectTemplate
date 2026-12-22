@@ -16,8 +16,10 @@ user's own words.
 - When Claude's limit is hit, the same job goes to Codex by the table below. The signal is a worker that stops on a limit message: the
   orchestrator relaunches the same brief on the Codex model. When the Claude orchestrator itself hits the limit, the user starts Codex.
 - Either vendor's orchestrator delegates to either vendor.
-- Review and critique (code review, design review, the visual critic) go to the other vendor than the maker; the reviewer gets the diff or
-  the captures, never the maker's verdict.
+- Review and critique (code review, design review) go to the other vendor than the maker; the reviewer gets the diff or the captures,
+  never the maker's verdict. **Art critique is Codex only** (`gpt-6.3-astra` at `high`), even when Codex built it: Claude never critiques
+  art or gives a look verdict (user 2026-12-21: a Claude critic misread a target's warm iron as grey and a Claude orchestrator reported
+  "close" from statistics while the close-ups were plainly unlike the target).
 - Who does a delegated job: in a herdr session an hc worker in its own terminal ("Orchestrator sessions"); outside herdr an in-process
   subagent (Claude's Agent tool). Launch lines: `C:\CM\Projects\harness\plugin\herdr\orchestrator.md`.
 - The orchestrator's model is the launch default: Claude `"model": "opus"` in `~/.claude/settings.json`; Codex `gpt-6.2-sol` at `high` in

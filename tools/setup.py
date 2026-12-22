@@ -6,18 +6,20 @@ Steps (each prints `done`, `already` or `skipped: <why>`; with --check `not set:
   b. ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md <- global/AGENTS.md
   c. ~/.local/bin/claude-tg.cmd, claude-fresh.cmd <- global/bin/*.cmd.in, with this computer's claude.exe
   d. ~/.claude/telegram-on.json, ~/.claude/notify.ps1 <- global/
-  e. ~/.claude/settings.json: set/delete only the keys of global/settings.merge.json, keep every other key
+  e. ~/.claude/settings.json: set/delete only the keys of global/settings.merge.json and add its "add" values to their
+     lists (permissions.deny) when missing; every other key and list entry stays
   f. ~/.claude/skills/projects: a directory junction to harness/plugin (the `projects` plugin, loaded as
      projects@skills-dir); the old junction ~/.claude/skills/interview-me into the repo is removed (the link only)
   g. fixed tool paths (ComputerEnvironments.md "Fixed paths"): checked only, never installed; `missing` with the
      row name when one is not there
   h. ~/.codex/hooks.json <- global/codex/hooks.json.in ({SCRIPTS} = harness/plugin/scripts): the SessionStart hooks
-     role.mjs and check_remote.mjs for Codex
+     role.mjs and check_remote.mjs and the PreToolUse hook block.mjs for Codex
   i. ~/.codex/config.toml: set only the top-level keys model, model_reasoning_effort, project_root_markers,
      project_doc_max_bytes, disable_paste_burst, and move the
      party-runner marketplace source from C:\CM\Godot\party-runner to C:\CM\Projects\party-runner; every other byte stays
-  j. Codex hook trust (check only): config.toml must hold a [hooks.state.'<~/.codex/hooks.json>:session_start:N:M'] entry
-     for every hook of h; the user gives it once per computer (run `codex` outside herdr, choose "Trust all and continue")
+  j. Codex hook trust (check only): config.toml must hold a [hooks.state.'<~/.codex/hooks.json>:<event>:N:M'] entry
+     (event in snake case: session_start, pre_tool_use) for every hook of h; the user gives it once per computer and
+     whenever h changes (run `codex` outside herdr, choose "Trust all and continue")
   k. PowerShell profile (Windows PowerShell, and PowerShell 7 when present): a marked block that dot-sources
      global/powershell/launchers.ps1 from the repo (`claude`/`codex` with --tg and --yolo); the CurrentUser execution
      policy is set to RemoteSigned when it is Undefined or Restricted (left alone under --home)
@@ -316,6 +318,18 @@ def merged_settings(current: dict, spec: dict, subst: dict[str, str]) -> dict:
                 node[key] = {}
             node = node[key]
         node[leaf] = fill(item["value"], subst)
+    for item in spec.get("add", []):  # list entries the repo needs; the user's own entries and their order stay
+        *parents, leaf = item["path"]
+        node = result
+        for key in parents:
+            if not isinstance(node.get(key), dict):
+                node[key] = {}
+            node = node[key]
+        if not isinstance(node.get(leaf), list):
+            node[leaf] = []
+        for value in fill(item["values"], subst):
+            if value not in node[leaf]:
+                node[leaf].append(value)
     for path in spec.get("delete", []):
         *parents, leaf = path
         node = result
@@ -745,14 +759,19 @@ def trusted_hook_keys(text: str) -> set[tuple[str, str, str, str]]:
     return found
 
 
+def snake(event: str) -> str:
+    """SessionStart -> session_start, PreToolUse -> pre_tool_use (the event part of a hooks.state key)."""
+    return re.sub(r"(?<!^)(?=[A-Z])", "_", event).lower()
+
+
 def step_codex_trust(run: Run) -> None:
     print("== j. Codex hook trust (check only)")
-    hooks = json.loads(codex_hooks_bytes())["hooks"]["SessionStart"]
+    events = json.loads(codex_hooks_bytes())["hooks"]
     path = norm_win(str(CODEX_DIR / "hooks.json"))
     config = CODEX_DIR / "config.toml"
     have = trusted_hook_keys(config.read_text(encoding="utf-8-sig")) if config.is_file() else set()
-    missing = [f"session_start:{g}:{h}" for g, group in enumerate(hooks) for h in range(len(group["hooks"]))
-               if (path, "session_start", str(g), str(h)) not in have]
+    missing = [f"{snake(event)}:{g}:{h}" for event, groups in events.items() for g, group in enumerate(groups)
+               for h in range(len(group["hooks"])) if (path, snake(event), str(g), str(h)) not in have]
     label = f"trust of {CODEX_DIR / 'hooks.json'}"
     if missing:
         run.not_set(label, f"no hooks.state entry for {', '.join(missing)}")

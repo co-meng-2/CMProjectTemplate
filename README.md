@@ -21,7 +21,7 @@ folder of this repo is added to the whitelist in the same commit.
 ## Folders
 | Folder | Holds |
 |---|---|
-| `global/` | the source of `~/.claude/`, `~/.codex/` and `~/.local/bin/` files: `AGENTS.md` (the user's global instructions, installed as `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`), `codex/hooks.json.in` (the Codex SessionStart hooks), `bin/*.cmd.in` (the `claude-tg` and `claude-fresh` launchers; `{CLAUDE_EXE}` is filled in at install), `telegram-on.json`, `notify.ps1` (the Stop hook's notification), `settings.merge.json` (the keys of `~/.claude/settings.json` this repo owns), `powershell/launchers.ps1` (the PowerShell `claude`/`codex` functions with `--tg` and `--yolo`; the profile dot-sources it from the repo) |
+| `global/` | the source of `~/.claude/`, `~/.codex/` and `~/.local/bin/` files: `AGENTS.md` (the user's global instructions, installed as `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`), `codex/hooks.json.in` (the Codex SessionStart and PreToolUse hooks), `bin/*.cmd.in` (the `claude-tg` and `claude-fresh` launchers; `{CLAUDE_EXE}` is filled in at install), `telegram-on.json`, `notify.ps1` (the Stop hook's notification), `settings.merge.json` (the keys of `~/.claude/settings.json` this repo owns), `powershell/launchers.ps1` (the PowerShell `claude`/`codex` functions with `--tg` and `--yolo`; the profile dot-sources it from the repo) |
 | `harness/plugin/` | the Claude Code plugin `projects`: hooks, skills and the herdr role texts every project shares ("The `projects` plugin" below); Codex runs its hook scripts through `~/.codex/hooks.json` |
 | `harness/codex-telegram/` | `codex --tg`: `src/relay.js` (one per session, started hidden by the PowerShell `codex` function: finds the TUI's thread in `~/.codex/sessions`, puts phone messages into it with `codex queue`, tails the rollout and sends a Telegram-started turn's answer when Codex did not call `telegram_notify`), `src/mcp-server.js` (the MCP tools `telegram_notify`, `telegram_ask`), `src/common.js`; state in `~/.codex/telegram/` |
 | `docs/` | shared procedures and rules `AGENTS.md` points at |
@@ -39,7 +39,8 @@ No tracked file names a path of one computer: the script finds them at install t
    ```
 4. Once per computer (and again whenever `global/codex/hooks.json.in` changes): run `codex` outside herdr and choose "Trust all and
    continue" on the "Hooks need review" screen (or `/hooks`). Codex skips an untrusted hook without a word; `--check` exits 2 until
-   `~/.codex/config.toml` holds the `hooks.state` entries for `~/.codex/hooks.json`.
+   `~/.codex/config.toml` holds the `hooks.state` entries for `~/.codex/hooks.json` (one per hook: `session_start:0:0`,
+   `session_start:1:0`, `pre_tool_use:0:0`).
 5. The first Claude session in each project shows "Allow external CLAUDE.md file imports?" once (`C:\CM\Projects\CLAUDE.md` imports
    `AGENTS.md` from outside the project folder): choose Yes. The answer is stored per repo in `~/.claude.json`; worktrees reuse it.
 6. The first Codex session in each project shows "Trust this folder?" once: choose "Trust and continue" (in a worker terminal:
@@ -60,15 +61,18 @@ What it installs:
    (`~/.local/bin/claude.exe`, else the npm install under `%APPDATA%\npm`, else `claude` on PATH). Warns when
    `~/.local/bin` is not on the user PATH.
 4. `~/.claude/telegram-on.json`, `~/.claude/notify.ps1`.
-5. `~/.claude/settings.json`: sets the Stop hook, `telegram@claude-plugins-official: false` and `superpowers@claude-plugins-official: false`, deletes the `omc`
-   marketplace; every other key stays.
+5. `~/.claude/settings.json`: sets the Stop hook and switches off the plugins `global/settings.merge.json` lists under `set`
+   (`telegram`, `superpowers`, and nine unused ones: six of `claude-code-workflows`, `creative-writing-skills`, `context7`,
+   `code-review`, which has a built-in replacement), adds `mcp__recraft` to `permissions.deny` (hides the recraft MCP server; the user's own deny
+   entries stay, the server stays in `~/.claude.json`), deletes the `omc` marketplace; every other key stays. Kept on:
+   `systems-programming`, `frontend-design`, `prompt-library`, `gitkraken-hooks`.
 6. `~/.claude/skills/projects`: a directory junction to `harness/plugin` (a plain folder is replaced only when its
    content equals the repo copy). The old junction `~/.claude/skills/interview-me` (it pointed into this repo) is removed:
    the link only, never its target.
 7. Fixed tool paths (check only, never installed): the Godot console exe and Blender under `C:\CM\Tools\`; one that is not
    there prints `<row name>: <path>: missing` and makes `--check` exit 2. Copy the tool there by hand.
 8. `~/.codex/hooks.json` <- `global/codex/hooks.json.in` (`{SCRIPTS}` = this repo's `harness/plugin/scripts`): SessionStart runs
-   `role.mjs` (every start) and `check_remote.mjs` (`startup`, `resume`) from the repo itself, so an edit of a script or a role text is
+   `role.mjs` (every start) and `check_remote.mjs` (`startup`, `resume`), PreToolUse runs `block.mjs --codex`, all from the repo itself, so an edit of a script or a role text is
    live at the next session and keeps the trust (Codex trusts a user hook by its definition only). Not a Codex plugin: a plugin runs from
    a cache copy and any edit in its folder drops the trust.
 9. `~/.codex/config.toml`: sets only the top-level keys `model = "gpt-6.2-sol"`, `model_reasoning_effort = "high"` (the Codex
@@ -99,10 +103,12 @@ are live at the next session (no cache copy). Check: `claude plugin list` shows 
 `claude plugin validate harness/plugin` must pass.
 | Path | Holds |
 |---|---|
-| `hooks/hooks.json` | SessionStart: `scripts/role.mjs` (every start), `scripts/check_remote.mjs` (`startup`, `resume`); paths via `${CLAUDE_PLUGIN_ROOT}` |
+| `hooks/hooks.json` | SessionStart: `scripts/role.mjs` (every start), `scripts/check_remote.mjs` (`startup`, `resume`); PreToolUse (`Bash\|PowerShell\|EnterWorktree\|Agent`): `scripts/block.mjs`; paths via `${CLAUDE_PLUGIN_ROOT}` |
 | `scripts/guard.mjs` | the cwd guard every hook script starts with |
 | `scripts/role.mjs` | in a herdr terminal (`HC_TERMINAL_ID`): prints the role text, `herdr/orchestrator.md` (no hc parent) or `herdr/worker.md` |
 | `scripts/check_remote.mjs` | fetches (10 s timeout) the repo of the cwd and this repo; when a remote branch is ahead, prints the repo, branch, count, up to 10 subjects and the state (clean, uncommitted changes, diverged) and tells the session to ask the user whether to pull. Silent when nothing is behind, in a linked worktree, for a branch with no upstream, or when the fetch fails |
+| `scripts/block.mjs` | denies, with a one-line reason naming the rule and what to do instead, the calls `AGENTS.md` forbids with no exception: `git stash` (but `list`, `show`), `codex exec`/`codex e`, `hc server start\|stop\|restart`, `claude --worktree`/`-w`, EnterWorktree, Agent with `isolation: "worktree"`, `hc run ... -- claude\|codex\|claude-fresh\|claude-tg` without `--model`/`-m`, and in Bash `rm` on an unquoted variable or on an unguarded one used as a folder (`"$S"/x`; `"${S:?}"/x` passes). A small Bash/PowerShell tokenizer matches only commands that run (never a commit message, heredoc, echo, grep pattern or agent prompt); on any doubt or error it allows. `--codex`: Codex's `Bash` tool runs PowerShell on Windows. Rules with exceptions (force, push, merge) are not here |
+| `scripts/block.test.mjs` | the allow/deny table of `block.mjs`, the hook run as a process, and its time per call: `node harness/plugin/scripts/block.test.mjs` (exit 0 = all pass) |
 | `herdr/` | the herdr role texts (`orchestrator.md`, `worker.md`) |
 | `skills/` | shared skills, shown as `projects:<name>`: `interview-me` and six kept from `superpowers` 7.0.2, used on demand only: `brainstorming`, `writing-plans`, `systematic-debugging`, `verification-before-completion`, `receiving-code-review`, `writing-skills` (what changed: `skills/SUPERPOWERS.md`; license: `skills/SUPERPOWERS-LICENSE`) |
 

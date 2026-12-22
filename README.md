@@ -8,7 +8,9 @@ contains a project.
   `AGENTS.md` only through that import); edit only `AGENTS.md`.
 - `.cmroot` (empty): the Codex project-root marker. `tools/setup.py` sets `project_root_markers = [".cmroot"]` in `~/.codex/config.toml`,
   so Codex reads this `AGENTS.md` as well as the project's (without it Codex stops at the project's git root).
-- `docs/`: shared procedures `AGENTS.md` points at (`away-mode.md`, `godot-dotnet-performance.md`).
+- `docs/`: rules and procedures that only some work needs, routed from `AGENTS.md` "Before you start" (`rule-files.md`, `documents.md`,
+  `model-usage.md`, `merging.md`, `away-mode.md`, `tests-and-measurements.md`, `visual-work.md`, `skill-development.md`, `godot.md`,
+  `godot-dotnet-performance.md`, `global-tools.md`), and the repo's `Backlog.md`.
 - `ComputerEnvironments.md`: the table of every computer (tool paths, folders, the machine profile), one column per `hostname`, for
   every project; a project keeps only its own rows in its `docs/ComputerEnvironments.md`.
 - `DRAFT-DECISIONS.md`: the decisions of the 2026-12-14 rules review; removed when the project-side go-live lands.
@@ -24,7 +26,7 @@ folder of this repo is added to the whitelist in the same commit.
 | `global/` | the source of `~/.claude/`, `~/.codex/` and `~/.local/bin/` files: `AGENTS.md` (the user's global instructions, installed as `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`), `codex/hooks.json.in` (the Codex SessionStart and PreToolUse hooks), `bin/*.cmd.in` (the `claude-tg` and `claude-fresh` launchers; `{CLAUDE_EXE}` is filled in at install), `telegram-on.json`, `notify.ps1` (the Stop hook's notification), `settings.merge.json` (the keys of `~/.claude/settings.json` this repo owns), `powershell/launchers.ps1` (the PowerShell `claude`/`codex` functions with `--tg` and `--yolo`; the profile dot-sources it from the repo) |
 | `harness/plugin/` | the Claude Code plugin `projects`: hooks, skills and the herdr role texts every project shares ("The `projects` plugin" below); Codex runs its hook scripts through `~/.codex/hooks.json` |
 | `harness/codex-telegram/` | `codex --tg`: `src/relay.js` (one per session, started hidden by the PowerShell `codex` function: finds the TUI's thread in `~/.codex/sessions`, puts phone messages into it with `codex queue`, tails the rollout and sends a Telegram-started turn's answer when Codex did not call `telegram_notify`), `src/mcp-server.js` (the MCP tools `telegram_notify`, `telegram_ask`), `src/common.js`; state in `~/.codex/telegram/` |
-| `docs/` | shared procedures and rules `AGENTS.md` points at |
+| `docs/` | rules and procedures that only some work needs, routed from `AGENTS.md`; `Backlog.md` |
 | `tools/` | `setup.py`, the one install script |
 
 No tracked file names a path of one computer: the script finds them at install time.
@@ -118,4 +120,4 @@ A new hook script imports `projectsSession()` from `scripts/guard.mjs` as its fi
 
 ## Fixed paths (same on every computer)
 The list and every computer's values: `ComputerEnvironments.md` "Fixed paths". In short: projects `C:\CM\Projects\<project>` (worktrees
-`C:\CM\Projects\.worktrees\<project>\<name>`, never inside a checkout: `AGENTS.md` "Branches and merging"), tools `C:\CM\Tools\`, Claude's outputs `D:\CM\<project>\<topic>\<set>\` (`AGENTS.md` \"Outputs\") (`CM_OUTPUTS` = `D:\CM`), the user's screenshots `D:\CM\Captures\` only (`CM_CAPTURES`).
+`C:\CM\Projects\.worktrees\<project>\<name>`, never inside a checkout: `AGENTS.md` "Branches and merging"), tools `C:\CM\Tools\`, Claude's outputs `D:\CM\<project>\<topic>\<set>\` (lifecycle: `docs/merging.md` "Outputs at the merge") (`CM_OUTPUTS` = `D:\CM`), the user's screenshots `D:\CM\Captures\` only (`CM_CAPTURES`).

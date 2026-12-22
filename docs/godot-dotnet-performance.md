@@ -64,5 +64,5 @@ moved (rules 5-7).
 11. **Finalizable objects are the expensive garbage.** A pause grows with the number of Godot wrappers waiting for finalization, not with
     the bytes. Thirty thousand pending wrappers cost 10-35 ms; three thousand cost about 2 ms.
 
-Measuring a change: a measurement, not a test (it may run before the user's confirm); its conditions: `C:\CM\Projects\AGENTS.md`
+Measuring a change: a measurement, not a test (it may run before the user's confirm); its conditions: `C:\CM\Projects\docs\tests-and-measurements.md`
 "Measurements".

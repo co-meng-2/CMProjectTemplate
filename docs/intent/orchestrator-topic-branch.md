@@ -1,8 +1,8 @@
 # Intent: the orchestrator works on one topic branch (user 2026-12-16)
 
 Status: built
-Now described in: `harness/plugin/herdr/orchestrator.md`, `harness/plugin/herdr/worker.md`, `AGENTS.md` ("Orchestrator sessions",
-"Branches and merging")
+Now described in: `harness/plugin/herdr/orchestrator.md`, `harness/plugin/herdr/worker.md`, `docs/merging.md`, `AGENTS.md`
+"Branches and merging"
 
 Confirmed with the user on 2026-12-16 (interview in the Hands Full orchestrator session t19j).
 

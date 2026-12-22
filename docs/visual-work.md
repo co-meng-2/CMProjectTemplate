@@ -10,11 +10,19 @@ Read before any visual job: a look, art, an effect, a layout, a model, rig or an
   there is lost when the topic's outputs are deleted. A record names its source and what it reproduces. Why: five machines' only
   `.blend` files sat in 100 GB of output sets due for deletion, and a GLB re-imported into Blender is triangulated, with modifiers
   applied and rig controls gone (2026-12-17).
-- **A model file holds no texture** (user 2026-12-17). A shipped model (`.glb`, `.fbx`) holds shape, UVs, rig, clips and material
-  slot names only: no embedded image and no image path. Which textures a slot uses lives in the engine's own small text files (Godot: a
+- **A model file holds no texture** (user 2026-12-17). A shipped model (`.glb`, `.fbx`) holds shape, UVs, rig and material
+  slot names only: no embedded image, no image path, no clip (next line). Which textures a slot uses lives in the engine's own small text files (Godot: a
   material `.tres` per slot, bound in the model's `.import`); a texture moved, renamed, shared or deduplicated changes only those files.
-  The model file changes only when its shape, rig or clips change. Why: image paths written inside the GLBs made every texture move
+  The model file changes only when its shape or rig changes. Why: image paths written inside the GLBs made every texture move
   rewrite six models, 262 MB of LFS in one push (2026-12-17).
+- **Animation lives outside the model** (user 2026-12-23). Each clip is a file of its own beside the model (`clips/<clip>.glb`: the node tree
+  and one animation, no mesh), with its editable source apart from the model's; the engine attaches the clips when it loads the model, and a
+  check fails when a clip names a node the model lacks. A model that still holds its clips is converted when it is next worked on. Why: 0.46 MB
+  of clips sat in an 11.7 MB model, so a new look had to carry 23 clips over and one changed clip stored the whole model again.
+- **Only an accepted version is committed** (user 2026-12-23). While a model, rig or clip goes through rounds, its `.blend`, exports and maps
+  stay in the output folder (`D:\CM\<project>\<topic>\<set>\`); the version the user accepts is committed once, source and export in one
+  commit. A round that must be reachable later is kept as a file there, not as a commit. Why: LFS stores every version whole; 35 versions of
+  one 230 MB study `.blend` made two look branches 11 GB.
 - **Art skills carry their references** (user 2026-12-17). Art is modeling, rigging and animation, images and concepts, effects and shaders,
   UI art. A project skill for a kind of art work has a `references/` folder holding the reference pictures every job of that kind shares,
   and an index file (one row per picture: what it shows, its status, what to take from it and what not). Pictures in the repo are curated:
